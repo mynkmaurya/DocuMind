@@ -22,6 +22,7 @@ class Document(Base):
         nullable=False,
     )
     processing_error = Column(Text, nullable=True)
+    embedding_model = Column(String(64), nullable=True)
 
     chunks = relationship(
         "Chunk",
@@ -47,6 +48,7 @@ class Document(Base):
                 self.upload_date.isoformat() if self.upload_date else None
             ),
             "processing_error": self.processing_error,
+            "embedding_model": self.embedding_model,
             "chunk_count": len(self.chunks) if self.chunks is not None else 0,
         }
 

@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS documents (
     page_count INTEGER,
     status VARCHAR(32) NOT NULL DEFAULT 'uploading',
     upload_date TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    processing_error TEXT
+    processing_error TEXT,
+    embedding_model VARCHAR(64)
 );
 
 CREATE INDEX IF NOT EXISTS idx_documents_status ON documents(status);
