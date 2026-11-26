@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { Upload } from "lucide-react";
 
 interface DocumentUploaderProps {
   isUploading: boolean;
@@ -24,7 +25,10 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
   const validateAndSubmit = (file?: File) => {
     if (!file) return;
 
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+    if (
+      file.type !== "application/pdf" &&
+      !file.name.toLowerCase().endsWith(".pdf")
+    ) {
       onValidationError?.("Only PDF documents are allowed.");
       return;
     }
@@ -39,7 +43,7 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full font-manrope">
       <div
         role="button"
         tabIndex={0}
@@ -61,14 +65,14 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
           validateAndSubmit(e.dataTransfer.files?.[0]);
         }}
         onClick={() => !isUploading && fileInputRef.current?.click()}
-        className={`group cursor-pointer border-2 border-dashed p-4 text-center transition-all duration-200 focus-visible:outline-none ${
+        className={`group cursor-pointer border border-dashed p-5 text-center transition-colors focus-visible:outline-none ${
           isLight
             ? isDragging
-              ? "border-[#4C9DB0] bg-[#4C9DB0]/10 shadow-[0_0_25px_rgba(76,157,176,0.25)]"
-              : "border-[#4C9DB0]/40 bg-[#FFF9E6] hover:border-[#4C9DB0] hover:bg-[#FFFDF7]"
+              ? "border-black bg-[#AFDDFF]/25"
+              : "border-black/30 bg-[#F4F7FA] hover:border-black hover:bg-[#AFDDFF]/15"
             : isDragging
-            ? "border-white bg-white/10 shadow-[0_0_25px_rgba(255,255,255,0.25)]"
-            : "border-white/20 bg-[#141414] hover:border-white hover:bg-[#1a1a1a]"
+            ? "border-[#AFDDFF] bg-[#AFDDFF]/10"
+            : "border-white/25 bg-white/[0.02] hover:border-[#AFDDFF] hover:bg-white/[0.04]"
         } ${isUploading ? "pointer-events-none opacity-80" : ""}`}
       >
         <input
@@ -83,53 +87,47 @@ export const DocumentUploader: React.FC<DocumentUploaderProps> = ({
         />
 
         <div
-          className={`mx-auto w-10 h-10 border flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform ${
+          className={`mx-auto w-10 h-10 border flex items-center justify-center mb-3 transition-colors ${
             isLight
-              ? "bg-[#4C9DB0]/15 border-[#4C9DB0]/30 text-[#4C9DB0]"
-              : "bg-white/10 border-white/20 text-white"
+              ? "bg-white border-black/25 text-black group-hover:bg-[#AFDDFF]"
+              : "bg-black border-white/25 text-[#AFDDFF] group-hover:border-[#AFDDFF]"
           }`}
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-          </svg>
+          <Upload className="w-4 h-4" strokeWidth={1.5} />
         </div>
 
         <div
-          className={`text-sm font-semibold transition-colors ${
-            isLight
-              ? "text-[#011936] group-hover:text-[#4C9DB0]"
-              : "text-zinc-200 group-hover:text-white"
+          className={`text-[13px] uppercase tracking-wide ${
+            isLight ? "text-black" : "text-white"
           }`}
         >
-          {isUploading ? "Uploading & Processing PDF…" : "Upload a PDF Document"}
+          {isUploading ? "[ INDEXING_PDF_STREAM ]" : "[ UPLOAD_PDF_DOCUMENT ]"}
         </div>
         <p
-          className={`mt-1 text-xs ${
-            isLight ? "text-[#395d6a]" : "text-zinc-400"
+          className={`mt-1 text-[11px] ${
+            isLight ? "text-black/55" : "text-white/50"
           }`}
         >
-          Drag & drop or click to browse · Up to {maxSizeMb} MB
+          Drag &amp; drop or click to browse · Max {maxSizeMb} MB
         </p>
 
         {isUploading && (
-          <div className="mt-3.5 w-full">
+          <div className="mt-4 w-full">
             <div
               className={`h-1.5 w-full overflow-hidden ${
-                isLight ? "bg-[#4C9DB0]/20" : "bg-zinc-800"
+                isLight ? "bg-black/10" : "bg-white/10"
               }`}
             >
               <div
                 className={`h-full transition-all duration-200 ${
-                  isLight
-                    ? "bg-[#4C9DB0] shadow-[0_0_8px_#4C9DB0]"
-                    : "bg-white shadow-[0_0_8px_#ffffff]"
+                  isLight ? "bg-black" : "bg-[#AFDDFF]"
                 }`}
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
             <span
-              className={`mt-1.5 block text-xs font-medium ${
-                isLight ? "text-[#4C9DB0]" : "text-white"
+              className={`mt-1.5 block text-[11px] ${
+                isLight ? "text-black" : "text-[#AFDDFF]"
               }`}
             >
               {uploadProgress}%

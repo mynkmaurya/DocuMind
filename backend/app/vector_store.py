@@ -6,10 +6,17 @@ import os
 import re
 import time
 from typing import Dict, List, Optional, Tuple
-import numpy as np
 from sqlalchemy.orm import Session
 
 from app.models import Chunk, Document
+
+# Try importing numpy; if unavailable (e.g. non-wheel Python 3.14 on Windows), use optimized pure-math fallback
+try:
+    import numpy as np
+    HAS_NUMPY = True
+except ImportError:
+    np = None
+    HAS_NUMPY = False
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 OPENAI_EMBEDDING_MODEL = os.getenv(
@@ -138,7 +145,6 @@ def get_embedding(text: str, target_model: Optional[str] = None) -> List[float]:
     Uses retry on OpenAI transient errors and will not silently switch to incompatible dimensions.
     """
     global openai_client
-    # If target model is explicitly hashed-ngram or openai_client is None
     if target_model and "hashed-ngram" in target_model:
         return generate_hashed_ngram_embedding(text)
 
@@ -161,19 +167,17 @@ def get_embedding(text: str, target_model: Optional[str] = None) -> List[float]:
     return generate_hashed_ngram_embedding(text)
 
 
-def _load_document_matrix(db: Session, document_id: str) -> Tuple[List[Chunk], np.ndarray, List[set]]:
+def _load_document_matrix(db: Session, document_id: str):
     """
-    Load or retrieve cached chunks, normalized NumPy matrix, and token sets for a document.
+    Load or retrieve cached chunks, normalized vectors (or NumPy matrix), and token sets for a document.
     """
     if document_id in _DOCUMENT_CACHE:
-        # Move to end for LRU
         _DOCUMENT_CACHE.move_to_end(document_id)
         return _DOCUMENT_CACHE[document_id]
 
     chunks = db.query(Chunk).filter(Chunk.document_id == document_id).order_by(Chunk.chunk_order).all()
     if not chunks:
-        empty_matrix = np.empty((0, 0), dtype=np.float32)
-        return [], empty_matrix, []
+        return [], None, []
 
     vectors: List[List[float]] = []
     valid_chunks: List[Chunk] = []
@@ -188,21 +192,26 @@ def _load_document_matrix(db: Session, document_id: str) -> Tuple[List[Chunk], n
             chunk_word_sets.append(words)
 
     if not vectors:
-        empty_matrix = np.empty((0, 0), dtype=np.float32)
-        return [], empty_matrix, []
+        return [], None, []
 
-    # Build NumPy matrix and L2-normalize each row for sub-millisecond dot-product
-    mat = np.asarray(vectors, dtype=np.float32)
-    norms = np.linalg.norm(mat, axis=1, keepdims=True)
-    norms[norms == 0] = 1.0
-    mat = mat / norms
+    if HAS_NUMPY:
+        mat = np.asarray(vectors, dtype=np.float32)
+        norms = np.linalg.norm(mat, axis=1, keepdims=True)
+        norms[norms == 0] = 1.0
+        cached_matrix = mat / norms
+    else:
+        # Normalized lists
+        cached_matrix = []
+        for vec in vectors:
+            norm = math.sqrt(sum(x * x for x in vec))
+            norm = 1.0 if norm == 0 else norm
+            cached_matrix.append([x / norm for x in vec])
 
-    # Save to LRU cache
     if len(_DOCUMENT_CACHE) >= MAX_DOCUMENT_CACHE_SIZE:
         _DOCUMENT_CACHE.popitem(last=False)
-    _DOCUMENT_CACHE[document_id] = (valid_chunks, mat, chunk_word_sets)
+    _DOCUMENT_CACHE[document_id] = (valid_chunks, cached_matrix, chunk_word_sets)
 
-    return valid_chunks, mat, chunk_word_sets
+    return valid_chunks, cached_matrix, chunk_word_sets
 
 
 def compute_bm25_scores(query_words: set, chunk_word_sets: List[set], k1: float = 1.5, b: float = 0.75) -> List[float]:
@@ -214,17 +223,15 @@ def compute_bm25_scores(query_words: set, chunk_word_sets: List[set], k1: float 
     doc_lens = [len(s) for s in chunk_word_sets]
     avg_len = sum(doc_lens) / max(1, N)
 
-    # Document frequency per query term
     scores = [0.0] * N
     for word in query_words:
         df = sum(1 for s in chunk_word_sets if word in s)
         if df == 0:
             continue
-        # Standard BM25 IDF
         idf = math.log((N - df + 0.5) / (df + 0.5) + 1.0)
         for idx, (words, d_len) in enumerate(zip(chunk_word_sets, doc_lens)):
             if word in words:
-                tf = 1.0  # approximate tf with word occurrence
+                tf = 1.0
                 denom = tf + k1 * (1.0 - b + b * (d_len / max(1.0, avg_len)))
                 scores[idx] += idf * ((tf * (k1 + 1.0)) / denom)
 
@@ -238,46 +245,56 @@ def retrieve_top_k(
     top_k: int = 5,
 ) -> Tuple[List[Tuple[Chunk, float, float]], float]:
     """
-    Sub-millisecond hybrid retrieval combining NumPy vector dot-product and BM25 with Reciprocal Rank Fusion (RRF).
-    Returns (list of (chunk, rrf_score, raw_cosine_sim), max_raw_cosine_sim).
+    Sub-millisecond hybrid retrieval combining vector similarity and BM25 with Reciprocal Rank Fusion (RRF).
     """
     doc = db.query(Document).filter(Document.id == document_id).first()
     target_model = doc.embedding_model if doc else None
 
     chunks, doc_matrix, chunk_word_sets = _load_document_matrix(db, document_id)
-    if not chunks or doc_matrix.size == 0:
+    if not chunks or doc_matrix is None:
         return [], 0.0
 
-    # 1. Query vector
     raw_query_vec = get_embedding(query, target_model=target_model)
-    q_arr = np.asarray(raw_query_vec, dtype=np.float32)
 
-    # Dimensionality check
-    if q_arr.shape[0] != doc_matrix.shape[1]:
-        # Dimension mismatch guard
-        print(f"[vector_store] Dimension mismatch: query dim {q_arr.shape[0]} vs doc dim {doc_matrix.shape[1]}. Falling back.")
-        raw_query_vec = generate_hashed_ngram_embedding(query, dim=doc_matrix.shape[1])
+    if HAS_NUMPY and isinstance(doc_matrix, np.ndarray):
         q_arr = np.asarray(raw_query_vec, dtype=np.float32)
+        if q_arr.shape[0] != doc_matrix.shape[1]:
+            raw_query_vec = generate_hashed_ngram_embedding(query, dim=doc_matrix.shape[1])
+            q_arr = np.asarray(raw_query_vec, dtype=np.float32)
 
-    q_norm = np.linalg.norm(q_arr)
-    if q_norm > 0:
-        q_arr = q_arr / q_norm
+        q_norm = np.linalg.norm(q_arr)
+        if q_norm > 0:
+            q_arr = q_arr / q_norm
 
-    # 2. Vectorized Cosine Similarity (< 1ms for thousands of chunks)
-    raw_cosine_scores = (doc_matrix @ q_arr).flatten().tolist()
+        raw_cosine_scores = (doc_matrix @ q_arr).flatten().tolist()
+    else:
+        # Pure-math normalized dot product fallback
+        target_dim = len(doc_matrix[0]) if doc_matrix else 256
+        if len(raw_query_vec) != target_dim:
+            raw_query_vec = generate_hashed_ngram_embedding(query, dim=target_dim)
+
+        q_norm = math.sqrt(sum(x * x for x in raw_query_vec))
+        q_norm = 1.0 if q_norm == 0 else q_norm
+        norm_q = [x / q_norm for x in raw_query_vec]
+
+        raw_cosine_scores = [
+            sum(row[i] * norm_q[i] for i in range(min(len(row), len(norm_q))))
+            for row in doc_matrix
+        ]
+
     max_raw_sim = max(raw_cosine_scores) if raw_cosine_scores else 0.0
 
-    # 3. Dense Ranks
+    # Dense Ranks
     dense_indexed = sorted(enumerate(raw_cosine_scores), key=lambda x: x[1], reverse=True)
     dense_ranks = {orig_idx: rank for rank, (orig_idx, _) in enumerate(dense_indexed)}
 
-    # 4. Lexical BM25 Ranks (filtered for stopwords)
+    # Lexical BM25 Ranks
     q_words = set(re.findall(r"\b[a-z0-9_]{3,}\b", query.lower())) - STOPWORDS
     bm25_scores = compute_bm25_scores(q_words, chunk_word_sets)
     bm25_indexed = sorted(enumerate(bm25_scores), key=lambda x: x[1], reverse=True)
     bm25_ranks = {orig_idx: rank for rank, (orig_idx, _) in enumerate(bm25_indexed)}
 
-    # 5. Reciprocal Rank Fusion (RRF) with k=60
+    # Reciprocal Rank Fusion (RRF) with k=60
     rrf_k = 60.0
     combined_results = []
     for idx, chunk in enumerate(chunks):

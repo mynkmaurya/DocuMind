@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { Paperclip, SlidersHorizontal, ArrowUp } from "lucide-react";
 
 interface MessageInputProps {
   disabled: boolean;
@@ -12,7 +13,7 @@ interface MessageInputProps {
 
 export const MessageInput: React.FC<MessageInputProps> = ({
   disabled,
-  placeholder = "Ask me anything...",
+  placeholder = "ENTER_QUERY // ASK ABOUT YOUR PDF...",
   activeDocumentName,
   theme = "dark",
   onSendQuestion,
@@ -46,66 +47,59 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   const hasContent = question.trim().length > 0;
 
   return (
-    <div className="w-full max-w-2xl mx-auto transition-transform duration-300">
-      {/* Outer container card with straight edges and theme border */}
+    <div className="w-full max-w-2xl mx-auto font-manrope">
+      {/* Sharp architectural outer frame */}
       <div
-        className={`relative p-1 border transition-all duration-300 backdrop-blur-2xl ${
+        className={`relative border transition-colors duration-200 backdrop-blur-md ${
           isLight
             ? isFocused
-              ? "bg-[#FFFDF7] border-[#4C9DB0] shadow-[0_20px_50px_rgba(76,157,176,0.25)]"
-              : "bg-[#FFF9E6]/95 border-[#4C9DB0]/40 shadow-[0_15px_40px_rgba(76,157,176,0.15)]"
+              ? "bg-white/90 border-black"
+              : "bg-white/75 border-black/25"
             : isFocused
-            ? "bg-[#141414] border-white shadow-[0_25px_60px_rgba(0,0,0,0.95),0_0_30px_rgba(255,255,255,0.18)]"
-            : "bg-[#121212]/95 border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
+            ? "bg-black/70 border-[#AFDDFF]"
+            : "bg-black/45 border-white/25"
         }`}
       >
-        {/* Top banner: Unlock more features with Pro + Explore Pro ↗ */}
+        {/* Top technical metadata strip */}
         <div
-          className={`flex items-center justify-between px-4 pt-2.5 pb-2 text-[11px] sm:text-xs font-medium border-b ${
+          className={`flex items-center justify-between px-4 py-2 text-[11px] leading-[14px] border-b ${
             isLight
-              ? "border-[#4C9DB0]/20 text-[#011936]"
-              : "border-white/10 text-zinc-300"
+              ? "border-black/10 text-black/70 bg-[#F4F7FA]"
+              : "border-white/10 text-white/70 bg-white/[0.02]"
           }`}
         >
-          <div className="flex items-center gap-1.5">
-            <span className={isLight ? "text-[#4C9DB0]" : "text-white"}>
-              ✦
-            </span>
+          <div className="flex items-center gap-2 min-w-0">
             <span
-              className={`font-semibold ${
-                isLight ? "text-[#011936]" : "text-zinc-200"
+              className={`text-[13px] leading-none ${
+                isLight ? "text-black" : "text-[#AFDDFF]"
               }`}
             >
+              &#10022;
+            </span>
+            <span className="uppercase tracking-wide truncate">
               {activeDocumentName
-                ? `Grounded on: ${activeDocumentName}`
-                : "Unlock more features with Pro"}
+                ? `GROUNDED_ON // ${activeDocumentName}`
+                : "RAG_ENGINE // READY"}
             </span>
           </div>
           <button
             type="button"
             onClick={onOpenToolsModal}
-            className={`flex items-center gap-1 text-[11px] transition-colors ${
+            className={`shrink-0 flex items-center gap-1.5 text-[11px] uppercase tracking-wide transition-colors ${
               isLight
-                ? "text-[#4C9DB0] hover:text-[#2d6774] font-medium"
-                : "text-zinc-400 hover:text-white"
+                ? "text-black hover:underline"
+                : "text-[#AFDDFF] hover:text-[#c8e8ff]"
             }`}
           >
-            <span>Explore Pro</span>
-            <span className="text-[12px]">↗</span>
+            <span>ENGINE_PARAMS</span>
+            <span>↗</span>
           </button>
         </div>
 
-        {/* Inner straight input area */}
-        <form
-          onSubmit={handleSubmit}
-          className={`border p-3 sm:p-4 transition-colors duration-200 ${
-            isLight
-              ? "bg-[#FFFFFF] border-[#4C9DB0]/20"
-              : "bg-[#0a0a0a] border-white/10"
-          }`}
-        >
+        {/* Input form */}
+        <form onSubmit={handleSubmit} className="p-3 sm:p-4">
           <label htmlFor="documind-question-input" className="sr-only">
-            Ask me anything
+            Ask a grounded question
           </label>
           <textarea
             ref={textareaRef}
@@ -117,7 +111,7 @@ export const MessageInput: React.FC<MessageInputProps> = ({
             onBlur={() => setIsFocused(false)}
             placeholder={
               activeDocumentName
-                ? `Ask about ${activeDocumentName}...`
+                ? `Query ${activeDocumentName}...`
                 : placeholder
             }
             onChange={handleInput}
@@ -127,123 +121,72 @@ export const MessageInput: React.FC<MessageInputProps> = ({
                 handleSubmit(e);
               }
             }}
-            className={`w-full resize-none bg-transparent px-2 pt-1 pb-2 text-sm sm:text-base focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 min-h-[40px] transition-all ${
+            className={`w-full resize-none bg-transparent px-1 pt-1 pb-3 text-[13px] sm:text-[14px] leading-[1.5] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 min-h-[42px] ${
               isLight
-                ? "text-[#011936] placeholder:text-[#4C9DB0]/60"
-                : "text-white placeholder:text-zinc-500"
+                ? "text-black placeholder:text-black/40"
+                : "text-white placeholder:text-white/35"
             }`}
           />
 
-          {/* Bottom toolbar inside input box */}
+          {/* Bottom action strip */}
           <div
-            className={`flex items-center justify-between pt-2 border-t mt-1 ${
-              isLight ? "border-[#4C9DB0]/20" : "border-white/10"
+            className={`flex items-center justify-between pt-3 border-t ${
+              isLight ? "border-black/10" : "border-white/10"
             }`}
           >
-            {/* Left buttons: Import file & Tools */}
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={onOpenUploadModal}
-                className={`btn-tactile inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-all focus:outline-none ${
+                className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] uppercase tracking-wide transition-colors ${
                   isLight
-                    ? "border-[#4C9DB0]/40 bg-[#FFEBAF] hover:bg-[#4C9DB0] text-[#011936] hover:text-white"
-                    : "border-white/20 bg-[#161616] hover:bg-white hover:text-black hover:border-white text-zinc-200"
+                    ? "border-black/25 bg-[#F4F7FA] text-black hover:bg-[#AFDDFF] hover:border-black"
+                    : "border-white/20 bg-white/[0.03] text-white/80 hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                 }`}
               >
-                <svg
-                  className={`w-3.5 h-3.5 ${
-                    isLight ? "text-[#4C9DB0]" : "text-zinc-400 group-hover:text-black"
-                  }`}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"
-                  />
-                </svg>
-                <span>Import file</span>
+                <Paperclip className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>IMPORT_PDF</span>
               </button>
 
               <button
                 type="button"
                 onClick={onOpenToolsModal}
-                className={`btn-tactile inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-all focus:outline-none ${
+                className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-[11px] uppercase tracking-wide transition-colors ${
                   isLight
-                    ? "border-[#4C9DB0]/40 bg-[#FFEBAF] hover:bg-[#4C9DB0] text-[#011936] hover:text-white"
-                    : "border-white/20 bg-[#161616] hover:bg-white hover:text-black hover:border-white text-zinc-200"
+                    ? "border-black/25 bg-[#F4F7FA] text-black hover:bg-[#AFDDFF] hover:border-black"
+                    : "border-white/20 bg-white/[0.03] text-white/80 hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                 }`}
               >
-                <svg
-                  className={`w-3.5 h-3.5 ${
-                    isLight ? "text-[#4C9DB0]" : "text-zinc-400 group-hover:text-black"
-                  }`}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
-                  />
-                </svg>
-                <span>Tools</span>
+                <SlidersHorizontal className="w-3.5 h-3.5" strokeWidth={1.5} />
+                <span>PARAMS</span>
               </button>
             </div>
 
-            {/* Right buttons: Sparkle Model dropdown & Send Button */}
             <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={onOpenToolsModal}
-                title="AI Model Selector"
-                className={`flex items-center gap-1 text-xs transition-colors p-1 ${
-                  isLight
-                    ? "text-[#4C9DB0] hover:text-[#011936]"
-                    : "text-zinc-400 hover:text-white"
+              <span
+                className={`hidden sm:inline text-[11px] uppercase tracking-wide ${
+                  isLight ? "text-black/45" : "text-white/40"
                 }`}
               >
-                <span className="text-sm">✦</span>
-                <span className="text-[10px]">▾</span>
-              </button>
+                [ HYB_RRF ]
+              </span>
 
-              {/* Square Send Button */}
               <button
                 type="submit"
                 disabled={disabled || !hasContent}
                 aria-label="Send question"
-                className={`w-8 h-8 sm:w-9 sm:h-9 border flex items-center justify-center font-black transition-all duration-200 ${
+                className={`px-3.5 py-2 flex items-center gap-1.5 text-[12px] uppercase tracking-wide transition-colors ${
                   isLight
-                    ? `bg-[#4C9DB0] hover:bg-[#387c8c] text-white border-[#4C9DB0] ${
-                        hasContent && !disabled
-                          ? "opacity-100 scale-105 cursor-pointer shadow-[0_0_15px_rgba(76,157,176,0.6)]"
-                          : "opacity-40 cursor-not-allowed scale-100"
-                      }`
-                    : `bg-white hover:bg-zinc-200 text-black border-white ${
-                        hasContent && !disabled
-                          ? "opacity-100 scale-105 cursor-pointer shadow-[0_0_20px_rgba(255,255,255,0.6)]"
-                          : "opacity-30 cursor-not-allowed scale-100"
-                      }`
+                    ? hasContent && !disabled
+                      ? "bg-black text-[#AFDDFF] hover:bg-black/85 cursor-pointer"
+                      : "bg-black/15 text-black/40 cursor-not-allowed"
+                    : hasContent && !disabled
+                    ? "bg-[#AFDDFF] text-black hover:bg-[#c8e8ff] cursor-pointer"
+                    : "bg-white/10 text-white/30 cursor-not-allowed"
                 }`}
               >
-                <svg
-                  className="w-4 h-4 stroke-[2.8]"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5 10l7-7m0 0l7 7m-7-7v18"
-                  />
-                </svg>
+                <span className="hidden sm:inline">QUERY</span>
+                <ArrowUp className="w-3.5 h-3.5" strokeWidth={2} />
               </button>
             </div>
           </div>

@@ -18,47 +18,41 @@ export const StreamingIndicator: React.FC<StreamingIndicatorProps> = ({
     <div
       role="status"
       aria-live="polite"
-      className={`inline-flex items-center gap-3 border px-3.5 py-1.5 text-xs font-medium backdrop-blur-md animate-fade-in-up ${
+      className={`inline-flex items-center gap-3 border px-3.5 py-2 text-[11px] uppercase tracking-wide font-manrope backdrop-blur-md ${
         isLight
-          ? "border-[#4C9DB0]/40 bg-[#FFF9E6]/95 text-[#011936] shadow-[0_0_20px_rgba(76,157,176,0.2)]"
-          : "border-white/20 bg-[#141414]/95 text-white shadow-[0_0_20px_rgba(255,255,255,0.15)]"
+          ? "border-black/25 bg-white text-black"
+          : "border-[#AFDDFF]/40 bg-black/90 text-white"
       }`}
     >
       <span className="flex items-center gap-1.5">
         <span
-          className={`h-2 w-2 animate-bounce [animation-delay:-0.24s] ${
-            isLight
-              ? "bg-[#4C9DB0] shadow-[0_0_8px_#4C9DB0]"
-              : "bg-white shadow-[0_0_8px_#ffffff]"
+          className={`h-1.5 w-1.5 animate-pulse ${
+            isLight ? "bg-black" : "bg-[#AFDDFF]"
           }`}
         />
         <span
-          className={`h-2 w-2 animate-bounce [animation-delay:-0.12s] ${
-            isLight
-              ? "bg-[#387c8c] shadow-[0_0_8px_#387c8c]"
-              : "bg-zinc-300 shadow-[0_0_8px_#d4d4d8]"
+          className={`h-1.5 w-1.5 animate-pulse [animation-delay:150ms] ${
+            isLight ? "bg-black/60" : "bg-[#AFDDFF]/60"
           }`}
         />
         <span
-          className={`h-2 w-2 animate-bounce ${
-            isLight
-              ? "bg-[#2d6774] shadow-[0_0_8px_#2d6774]"
-              : "bg-zinc-500 shadow-[0_0_8px_#71717a]"
+          className={`h-1.5 w-1.5 animate-pulse [animation-delay:300ms] ${
+            isLight ? "bg-black/30" : "bg-[#AFDDFF]/30"
           }`}
         />
       </span>
-      <span>Generating grounded answer with citations…</span>
+      <span>[ STREAMING_GROUNDED_RESPONSE ]</span>
       {onStopStream && (
         <button
           type="button"
           onClick={onStopStream}
-          className={`btn-tactile border px-2 py-0.5 text-[10px] font-semibold transition-all ${
+          className={`border px-2 py-0.5 text-[10px] uppercase tracking-wider transition-colors ${
             isLight
-              ? "border-[#4C9DB0]/40 bg-[#FFEBAF] text-[#011936] hover:bg-[#4C9DB0] hover:text-white"
-              : "border-white/20 bg-[#1c1c1c] text-white hover:bg-white hover:text-black"
+              ? "border-black/25 bg-[#F4F7FA] text-black hover:bg-black hover:text-white"
+              : "border-white/25 bg-white/5 text-[#AFDDFF] hover:bg-[#AFDDFF] hover:text-black"
           }`}
         >
-          Stop
+          ABORT
         </button>
       )}
     </div>

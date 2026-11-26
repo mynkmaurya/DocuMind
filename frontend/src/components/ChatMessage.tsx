@@ -1,4 +1,5 @@
 import React from "react";
+import { CheckCircle2 } from "lucide-react";
 import { ChatMessageItem, Citation } from "../types/documind";
 import { CitationLink } from "./CitationLink";
 
@@ -22,67 +23,89 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
 
   return (
     <article
-      className={`flex w-full ${isUser ? "justify-end" : "justify-start"} my-2 animate-fade-in-up`}
+      className={`flex w-full ${
+        isUser ? "justify-end" : "justify-start"
+      } my-2 anim-fade-up font-manrope`}
     >
       <div
-        className={`max-w-2xl text-sm leading-relaxed transition-all duration-300 ${
+        className={`relative max-w-2xl text-[13px] sm:text-[14px] leading-[1.6] transition-colors ${
           isUser
             ? isLight
-              ? "bg-[#4C9DB0] text-white px-4 py-2.5 shadow-md border border-[#4C9DB0]"
-              : "bg-white text-black font-medium px-4 py-2.5 shadow-[0_4px_20px_rgba(255,255,255,0.2)] border border-white"
+              ? "bg-black text-white px-4 py-3 border border-black"
+              : "bg-[#AFDDFF] text-black px-4 py-3 border border-[#AFDDFF]"
             : isLight
-            ? "bg-[#FFFDF7] border border-[#4C9DB0]/30 px-4 sm:px-5 py-3.5 sm:py-4 text-[#011936] shadow-md backdrop-blur-md"
-            : "bg-[#141414] border border-white/15 px-4 sm:px-5 py-3.5 sm:py-4 text-zinc-100 shadow-[0_12px_35px_rgba(0,0,0,0.85)] backdrop-blur-md"
+            ? "bg-white/85 border border-black/20 px-4 sm:px-5 py-4 text-black backdrop-blur-md"
+            : "bg-black/50 border border-white/20 px-4 sm:px-5 py-4 text-white backdrop-blur-md"
         }`}
       >
-        {!isUser && (
+        {/* User tag strip */}
+        {isUser && (
           <div
-            className={`flex items-center gap-2 mb-2.5 pb-2 border-b text-xs font-semibold ${
-              isLight
-                ? "border-[#4C9DB0]/20 text-[#011936]"
-                : "border-white/10 text-zinc-400"
+            className={`text-[10px] uppercase tracking-wider mb-1 ${
+              isLight ? "text-[#AFDDFF]" : "text-black/60"
             }`}
           >
+            [ USER_QUERY ]
+          </div>
+        )}
+
+        {/* Assistant header */}
+        {!isUser && (
+          <div
+            className={`flex items-center justify-between gap-4 mb-3 pb-2 border-b text-[11px] uppercase tracking-wide ${
+              isLight
+                ? "border-black/10 text-black/60"
+                : "border-white/10 text-white/60"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <span
+                className={`w-2 h-2 ${
+                  isLight ? "bg-black" : "bg-[#AFDDFF]"
+                }`}
+              />
+              <span>[ DOCUMIND_RAG ]</span>
+            </div>
             <span
-              className={`w-2 h-2 animate-pulse ${
+              className={`rounded-[3px] px-[5px] py-[2px] text-[10px] ${
                 isLight
-                  ? "bg-[#4C9DB0] shadow-[0_0_8px_#4C9DB0]"
-                  : "bg-white shadow-[0_0_8px_#ffffff]"
+                  ? "bg-[#AFDDFF] text-black"
+                  : "bg-[#AFDDFF]/15 text-[#AFDDFF]"
               }`}
-            />
-            <span>DocuMind Grounded Assistant</span>
+            >
+              GROUNDED_OUTPUT
+            </span>
           </div>
         )}
 
         <div
-          className={`whitespace-pre-wrap font-normal leading-relaxed ${
+          className={`whitespace-pre-wrap font-normal leading-[1.6] ${
             isUser
               ? isLight
                 ? "text-white"
                 : "text-black"
               : isLight
-              ? "text-[#011936]"
-              : "text-zinc-100"
+              ? "text-black"
+              : "text-white/90"
           }`}
         >
           {message.text}
         </div>
 
+        {/* Citations footer */}
         {!isUser && message.citations && message.citations.length > 0 && (
           <div
-            className={`mt-3.5 border-t pt-3 animate-fade-in-up ${
-              isLight ? "border-[#4C9DB0]/20" : "border-white/10"
+            className={`mt-4 border-t pt-3 ${
+              isLight ? "border-black/10" : "border-white/10"
             }`}
           >
             <div
-              className={`mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${
-                isLight ? "text-[#4C9DB0]" : "text-zinc-400"
+              className={`mb-2 flex items-center gap-1.5 text-[11px] uppercase tracking-wider ${
+                isLight ? "text-black/65" : "text-[#AFDDFF]"
               }`}
             >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <span>Verified Page Citations</span>
+              <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span>VERIFIED_PAGE_CITATIONS</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {message.citations.map((citation) => (

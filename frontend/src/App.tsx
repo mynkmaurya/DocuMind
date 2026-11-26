@@ -1,4 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  Home,
+  FileText,
+  Clock,
+  Plus,
+  SlidersHorizontal,
+  Sun,
+  Moon,
+  Trash2,
+  X,
+  Lock,
+  ArrowUpRight,
+} from "lucide-react";
 import {
   DocumentItem,
   Citation,
@@ -6,7 +20,6 @@ import {
   ChatMessageItem,
 } from "./types/documind";
 import { docuMindApi } from "./api/client";
-import { IridescentOrb } from "./components/IridescentOrb";
 import { MessageInput } from "./components/MessageInput";
 import { ChatMessage } from "./components/ChatMessage";
 import { StreamingIndicator } from "./components/StreamingIndicator";
@@ -14,6 +27,53 @@ import { ErrorState } from "./components/ErrorState";
 import { DocumentStatus } from "./components/DocumentStatus";
 import { DocumentUploader } from "./components/DocumentUploader";
 import { PdfPageViewer } from "./components/PdfPageViewer";
+import Crosshair from "./components/Crosshair";
+
+const GRID_V = ["12.6%", "37.5%", "61.9%", "86.2%"];
+const GRID_H = ["32.7%", "71.4%"];
+
+const WorkspaceGrid: React.FC<{ isLight: boolean }> = ({ isLight }) => (
+  <div className="fixed inset-0 pointer-events-none z-0">
+    {GRID_V.map((left) => (
+      <div
+        key={`wv-${left}`}
+        className={`absolute top-0 h-full w-px ${
+          isLight ? "bg-black/[0.05]" : "bg-white/[0.04]"
+        }`}
+        style={{ left }}
+      />
+    ))}
+    {GRID_H.map((top) => (
+      <div
+        key={`wh-${top}`}
+        className={`absolute left-0 w-full h-px ${
+          isLight ? "bg-black/[0.05]" : "bg-white/[0.04]"
+        }`}
+        style={{ top }}
+      />
+    ))}
+    {GRID_H.map((top, hi) =>
+      GRID_V.map((left, vi) => (
+        <div
+          key={`wplus-${hi}-${vi}`}
+          className="absolute"
+          style={{ top, left }}
+        >
+          <div
+            className={`absolute w-[10px] h-px -translate-x-1/2 -translate-y-1/2 ${
+              isLight ? "bg-black/45" : "bg-white/55"
+            }`}
+          />
+          <div
+            className={`absolute w-px h-[10px] -translate-x-1/2 -translate-y-1/2 ${
+              isLight ? "bg-black/45" : "bg-white/55"
+            }`}
+          />
+        </div>
+      ))
+    )}
+  </div>
+);
 
 export const App: React.FC = () => {
   // Core Data States
@@ -38,7 +98,7 @@ export const App: React.FC = () => {
   const [viewerPage, setViewerPage] = useState<number | null>(null);
   const [viewerCitation, setViewerCitation] = useState<Citation | null>(null);
 
-  // Theme State ("dark" = Matte Black & White (No Blue), "light" = Moonstone #4C9DB0 & Vanilla #FFEBAF)
+  // Theme State ("dark" = #000 + #AFDDFF, "light" = #F4F7FA + #000 / #AFDDFF)
   const [theme, setTheme] = useState<"dark" | "light">(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("documind-theme");
@@ -299,311 +359,298 @@ export const App: React.FC = () => {
 
   return (
     <div
-      className={`min-h-screen w-full flex items-center justify-center p-0 md:p-4 lg:p-6 overflow-x-hidden transition-colors duration-300 ${
+      className={`min-h-screen w-full flex flex-col relative overflow-x-hidden font-manrope bg-black transition-colors duration-200 ${
         isLight
-          ? "theme-light-canvas text-[#011936] selection:bg-[#4C9DB0] selection:text-white"
-          : "theme-dark-canvas text-white selection:bg-white selection:text-black"
+          ? "text-black selection:bg-[#AFDDFF] selection:text-black"
+          : "text-white selection:bg-[#AFDDFF] selection:text-black"
       }`}
     >
-      {/* Outer App Frame (Straight brutalist geometry matching request) */}
-      <div
-        className={`w-full h-full min-h-screen md:min-h-[92vh] max-w-[1440px] border flex flex-col md:flex-row overflow-hidden relative backdrop-blur-2xl transition-colors duration-300 ${
-          isLight
-            ? "bg-[#FFEBAF]/90 border-[#4C9DB0]/40 shadow-[0_30px_90px_rgba(76,157,176,0.2)]"
-            : "bg-[#0c0c0c]/95 border-white/15 shadow-[0_30px_90px_rgba(0,0,0,0.95)]"
-        }`}
-      >
-        {/* ==================================================================== */}
-        {/* LEFT NAVIGATION DOCK (Straight Lines & Theme Accents)                */}
-        {/* ==================================================================== */}
+      {/* Fixed looping background video */}
+      <video
+        className="fixed inset-0 w-full h-full object-cover pointer-events-none z-0 anim-fade-in"
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260813_115057_94c3699b-0fd1-4124-bcf3-3626bb8c1f77.mp4"
+        autoPlay
+        muted
+        loop
+        playsInline
+      />
+
+      {/* Light mode translucent frosted veil so video remains visible behind crisp black typography */}
+      {isLight && (
+        <div
+          className="fixed inset-0 bg-[#F4F7FA]/75 backdrop-blur-[2px] pointer-events-none z-0"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Full-bleed architectural grid & intersection marks */}
+      <WorkspaceGrid isLight={isLight} />
+
+      {/* Interactive Crosshair overlay */}
+      <Crosshair
+        color={isLight ? "#000000" : "#AFDDFF"}
+        targetEffect="lock"
+        thickness={1}
+        opacity={0.45}
+        smoothing={0.25}
+        showCoordinates={false}
+        clickPulse
+      />
+
+      <div className="relative z-10 flex-1 flex flex-col md:flex-row min-h-screen">
+        {/* ================================================================== */}
+        {/* LEFT ARCHITECTURAL DOCK (Desktop)                                  */}
+        {/* ================================================================== */}
         <nav
-          aria-label="Navigation dock"
-          className={`hidden md:flex flex-col justify-between items-center py-7 px-3.5 w-[76px] shrink-0 border-r backdrop-blur-2xl z-30 transition-colors duration-300 ${
+          aria-label="Workspace dock"
+          className={`hidden md:flex flex-col justify-between items-center py-6 px-3 w-[68px] shrink-0 border-r backdrop-blur-md transition-colors ${
             isLight
-              ? "bg-[#FFF5D6]/90 border-[#4C9DB0]/20"
-              : "bg-[#0e0e0e]/95 border-white/15"
+              ? "bg-white/70 border-black/15"
+              : "bg-black/30 border-white/15"
           }`}
         >
-          {/* Top Brand Logo & Navigation Controls */}
           <div className="flex flex-col items-center gap-6 w-full">
-            {/* LIX Brand Logo */}
-            <div
-              onClick={() => {
-                setMessages([]);
-                setViewerPage(null);
-              }}
-              className={`font-extrabold text-base tracking-widest select-none cursor-pointer pt-1 transition-colors ${
+            <Link
+              to="/"
+              title="Back to Landing"
+              className={`font-graphik text-[13px] tracking-widest uppercase select-none transition-colors ${
                 isLight
-                  ? "text-[#011936] hover:text-[#4C9DB0]"
-                  : "text-white hover:text-zinc-300"
+                  ? "text-black hover:text-black/60"
+                  : "text-white hover:text-[#AFDDFF]"
               }`}
             >
-              LIX
-            </div>
+              DM
+            </Link>
 
-            <div className="flex flex-col items-center gap-3.5 w-full">
-              {/* Active Home Button: Straight Square */}
+            <div className="flex flex-col items-center gap-3 w-full">
               <button
                 type="button"
                 onClick={() => {
                   setMessages([]);
                   setViewerPage(null);
                 }}
-                title="Home / Overview"
-                className={`btn-tactile w-10 h-10 border flex items-center justify-center transition-all ${
-                  isLight
-                    ? "bg-[#4C9DB0] hover:bg-[#387c8c] text-white border-[#4C9DB0] shadow-[0_0_15px_rgba(76,157,176,0.5)]"
-                    : "bg-white hover:bg-zinc-200 text-black border-white shadow-[0_0_15px_rgba(255,255,255,0.4)]"
+                title="Overview"
+                className={`w-[40px] h-[40px] border flex items-center justify-center transition-colors ${
+                  !hasMessages
+                    ? isLight
+                      ? "bg-black text-[#AFDDFF] border-black"
+                      : "bg-[#AFDDFF] text-black border-[#AFDDFF]"
+                    : isLight
+                    ? "bg-[#F4F7FA] text-black border-black/25 hover:bg-[#AFDDFF]"
+                    : "bg-black text-white/80 border-white/20 hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                 }`}
               >
-                <svg
-                  className="w-5 h-5 fill-current"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-                </svg>
+                <Home className="w-4 h-4" strokeWidth={1.5} />
               </button>
 
-              {/* Document Manager Button: Straight Square */}
               <button
                 type="button"
                 onClick={() => setShowDocumentsModal((v) => !v)}
                 title="Documents & Uploads"
-                className={`btn-tactile w-10 h-10 border flex items-center justify-center transition-all ${
+                className={`w-[40px] h-[40px] border flex items-center justify-center transition-colors ${
                   showDocumentsModal
                     ? isLight
-                      ? "border-[#4C9DB0] bg-[#4C9DB0] text-white"
-                      : "border-white bg-white text-black font-bold shadow-[0_0_15px_rgba(255,255,255,0.3)]"
+                      ? "bg-black text-[#AFDDFF] border-black"
+                      : "bg-[#AFDDFF] text-black border-[#AFDDFF]"
                     : isLight
-                    ? "border-[#4C9DB0]/30 bg-[#FFFDF5] text-[#011936] hover:border-[#4C9DB0] hover:bg-[#4C9DB0] hover:text-white"
-                    : "border-white/15 bg-[#141414] text-zinc-300 hover:border-white hover:bg-white hover:text-black"
+                    ? "bg-[#F4F7FA] text-black border-black/25 hover:bg-[#AFDDFF]"
+                    : "bg-black text-white/80 border-white/20 hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                 }`}
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                  />
-                </svg>
+                <FileText className="w-4 h-4" strokeWidth={1.5} />
               </button>
 
-              {/* History / Clock Icon Button: Straight Square */}
               <button
                 type="button"
                 onClick={() => setShowHistoryModal((v) => !v)}
                 title="Chat History"
-                className={`btn-tactile w-10 h-10 border flex items-center justify-center transition-all ${
+                className={`w-[40px] h-[40px] border flex items-center justify-center transition-colors ${
                   showHistoryModal
                     ? isLight
-                      ? "border-[#4C9DB0] bg-[#4C9DB0] text-white"
-                      : "border-white bg-white text-black font-bold shadow-[0_0_15px_rgba(255,255,255,0.3)]"
+                      ? "bg-black text-[#AFDDFF] border-black"
+                      : "bg-[#AFDDFF] text-black border-[#AFDDFF]"
                     : isLight
-                    ? "border-[#4C9DB0]/30 bg-[#FFFDF5] text-[#011936] hover:border-[#4C9DB0] hover:bg-[#4C9DB0] hover:text-white"
-                    : "border-white/15 bg-[#141414] text-zinc-300 hover:border-white hover:bg-white hover:text-black"
+                    ? "bg-[#F4F7FA] text-black border-black/25 hover:bg-[#AFDDFF]"
+                    : "bg-black text-white/80 border-white/20 hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                 }`}
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
+                <Clock className="w-4 h-4" strokeWidth={1.5} />
               </button>
 
-              {/* New Chat Button: Straight Square */}
               <button
                 type="button"
                 onClick={handleCreateConversation}
-                title="New Chat Session"
-                className={`btn-tactile w-10 h-10 border flex items-center justify-center transition-all ${
+                title="New Thread"
+                className={`w-[40px] h-[40px] border flex items-center justify-center transition-colors ${
                   isLight
-                    ? "border-[#4C9DB0]/30 bg-[#FFFDF5] text-[#011936] hover:border-[#4C9DB0] hover:bg-[#4C9DB0] hover:text-white"
-                    : "border-white/15 bg-[#141414] text-zinc-300 hover:border-white hover:bg-white hover:text-black"
+                    ? "bg-[#F4F7FA] text-black border-black/25 hover:bg-[#AFDDFF]"
+                    : "bg-black text-white/80 border-white/20 hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                 }`}
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
+                <Plus className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
           </div>
 
-          {/* Bottom Profile & Settings */}
-          <div className="flex flex-col items-center gap-4 w-full">
-            {/* Settings Gear */}
+          {/* Bottom Controls */}
+          <div className="flex flex-col items-center gap-3 w-full">
             <button
               type="button"
               onClick={() => setShowToolsModal((v) => !v)}
-              title="Settings & RAG Tools"
-              className={`btn-tactile w-9 h-9 border flex items-center justify-center transition-colors ${
+              title="RAG Engine Parameters"
+              className={`w-[36px] h-[36px] border flex items-center justify-center transition-colors ${
                 isLight
-                  ? "border-[#4C9DB0]/30 text-[#011936] hover:border-[#4C9DB0] hover:bg-[#4C9DB0] hover:text-white"
-                  : "border-white/15 bg-[#141414] text-zinc-300 hover:border-white hover:bg-white hover:text-black"
+                  ? "border-black/25 bg-[#F4F7FA] text-black hover:bg-[#AFDDFF]"
+                  : "border-white/20 bg-black text-white/80 hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
               }`}
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
+              <SlidersHorizontal className="w-4 h-4" strokeWidth={1.5} />
             </button>
 
-            {/* Functional Theme Toggle Button (Light/Dark) */}
             <button
               type="button"
               onClick={toggleTheme}
               title={
                 isLight
-                  ? "Switch to Dark Mode (Matte Black & White)"
-                  : "Switch to Light Mode (Moonstone & Vanilla)"
+                  ? "Switch to Dark Mode (#000 // #AFDDFF)"
+                  : "Switch to Light Mode (#F4F7FA // #000)"
               }
-              className={`btn-tactile w-9 h-9 border flex items-center justify-center transition-all ${
+              className={`w-[36px] h-[36px] border flex items-center justify-center transition-colors ${
                 isLight
-                  ? "border-[#4C9DB0] bg-[#4C9DB0] text-white shadow-[0_0_12px_rgba(76,157,176,0.6)]"
-                  : "border-white/30 bg-white/10 text-white hover:bg-white hover:text-black shadow-[0_0_12px_rgba(255,255,255,0.2)]"
+                  ? "border-black bg-black text-[#AFDDFF] hover:bg-black/85"
+                  : "border-[#AFDDFF] bg-[#AFDDFF] text-black hover:bg-[#c8e8ff]"
               }`}
             >
               {isLight ? (
-                /* Sun Icon */
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <circle cx="12" cy="12" r="5" />
-                  <path strokeLinecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-                </svg>
+                <Moon className="w-4 h-4" strokeWidth={1.5} />
               ) : (
-                /* Moon Icon */
-                <svg
-                  className="w-4 h-4 fill-none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-                  />
-                </svg>
+                <Sun className="w-4 h-4" strokeWidth={1.5} />
               )}
             </button>
-
-            {/* User Profile Avatar with Straight Square Frame */}
-            <div
-              title="Logged in as Hendricks"
-              className={`w-9 h-9 border shadow-md select-none cursor-pointer btn-tactile overflow-hidden flex items-center justify-center font-bold text-xs ${
-                isLight
-                  ? "border-[#4C9DB0] bg-[#FFF8E6] text-[#4C9DB0]"
-                  : "border-white/30 bg-[#161616] text-white hover:border-white"
-              }`}
-            >
-              H
-            </div>
           </div>
         </nav>
 
-        {/* ==================================================================== */}
-        {/* MAIN VIEWPORT / STAGE                                                 */}
-        {/* ==================================================================== */}
-        <div className="flex-1 flex flex-col justify-between min-h-screen md:min-h-0 relative overflow-y-auto">
-          {/* Top Header Bar */}
+        {/* ================================================================== */}
+        {/* MAIN VIEWPORT                                                      */}
+        {/* ================================================================== */}
+        <div className="flex-1 flex flex-col justify-between min-h-screen relative overflow-y-auto">
+          {/* Top Technical Navigation Strip */}
           <header
-            className={`w-full flex items-center justify-between px-5 sm:px-8 md:px-10 py-5 text-xs z-20 border-b ${
+            className={`w-full flex items-center justify-between px-5 md:px-[35px] py-5 md:py-[22px] border-b backdrop-blur-md z-20 ${
               isLight
-                ? "border-[#4C9DB0]/20 text-[#011936]"
-                : "border-white/10 text-zinc-400"
+                ? "border-black/15 bg-white/60"
+                : "border-white/10 bg-black/25"
             }`}
           >
-            <div className="flex items-center gap-2">
-              <span
-                className={`font-extrabold tracking-widest text-sm md:hidden ${
-                  isLight ? "text-[#011936]" : "text-white"
-                }`}
-              >
-                LIX
-              </span>
-              <span
-                className={`font-semibold tracking-tight text-sm ${
-                  isLight ? "text-[#011936]" : "text-white"
-                }`}
-              >
-                DocuMind
-              </span>
-              <span
-                className={`border px-2 py-0.5 text-[10px] font-bold tracking-wider ${
+            <div className="flex items-center gap-6">
+              <Link
+                to="/"
+                className={`font-graphik text-[17px] md:text-[20px] leading-[21px] whitespace-nowrap transition-colors ${
                   isLight
-                    ? "border-[#4C9DB0] bg-[#4C9DB0]/15 text-[#4C9DB0]"
-                    : "border-white/30 bg-white/10 text-white"
+                    ? "text-black hover:text-black/70"
+                    : "text-white hover:text-[#AFDDFF]"
                 }`}
               >
-                BETA
-              </span>
+                DOCUMIND // INDEX
+              </Link>
+
+              <div className="hidden lg:flex items-center gap-6 text-[12px] leading-[15.6px]">
+                <button
+                  type="button"
+                  onClick={() => setShowDocumentsModal(true)}
+                  className="flex items-center gap-[3px] hover:opacity-80 transition-opacity"
+                >
+                  <span
+                    className={
+                      isLight ? "text-black/50" : "text-[#AFDDFF]/80"
+                    }
+                  >
+                    01.
+                  </span>
+                  <span>LIBRARY ({documents.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowHistoryModal(true)}
+                  className="flex items-center gap-[3px] hover:opacity-80 transition-opacity"
+                >
+                  <span
+                    className={
+                      isLight ? "text-black/50" : "text-[#AFDDFF]/80"
+                    }
+                  >
+                    02.
+                  </span>
+                  <span>THREADS ({conversations.length})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowToolsModal(true)}
+                  className="flex items-center gap-[3px] hover:opacity-80 transition-opacity"
+                >
+                  <span
+                    className={
+                      isLight ? "text-black/50" : "text-[#AFDDFF]/80"
+                    }
+                  >
+                    03.
+                  </span>
+                  <span>HYBRID_RAG</span>
+                </button>
+              </div>
             </div>
 
-            <div
-              onClick={() => setShowDocumentsModal(true)}
-              className={`flex items-center gap-1.5 transition-colors cursor-pointer select-none px-3 py-1 border ${
-                isLight
-                  ? "border-[#4C9DB0]/30 bg-[#FFFDF7] text-[#011936] hover:border-[#4C9DB0]"
-                  : "border-white/15 bg-[#141414] text-zinc-200 hover:text-white hover:border-white"
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 ${
-                  isLight ? "bg-[#4C9DB0]" : "bg-white"
+            <div className="flex items-center gap-3">
+              {/* Mobile Theme Toggle */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle Theme"
+                className={`md:hidden w-8 h-8 border flex items-center justify-center ${
+                  isLight
+                    ? "border-black bg-black text-[#AFDDFF]"
+                    : "border-[#AFDDFF] bg-[#AFDDFF] text-black"
                 }`}
-              />
-              <span className="font-medium">Personal workspace</span>
-              <span className="text-[10px]">▾</span>
+              >
+                {isLight ? (
+                  <Moon className="w-3.5 h-3.5" strokeWidth={1.5} />
+                ) : (
+                  <Sun className="w-3.5 h-3.5" strokeWidth={1.5} />
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowDocumentsModal(true)}
+                className={`flex items-center gap-2.5 border px-3 py-1.5 text-[12px] leading-[15.6px] transition-colors ${
+                  isLight
+                    ? "border-black/25 bg-white text-black hover:border-black"
+                    : "border-white/25 bg-black text-white hover:border-[#AFDDFF]"
+                }`}
+              >
+                <span className="hidden sm:inline truncate max-w-[180px]">
+                  {selectedDocument?.filename || "SELECT_DOCUMENT"}
+                </span>
+                <span className="sm:hidden">DOCS</span>
+                <span
+                  className={`rounded-[3px] px-[5px] py-[2px] text-[11px] leading-[13px] ${
+                    isLight
+                      ? "bg-[#AFDDFF] text-black"
+                      : "bg-[#AFDDFF] text-black"
+                  }`}
+                >
+                  {selectedDocument?.status === "ready"
+                    ? "INDEX_READY"
+                    : selectedDocument?.status?.toUpperCase() || "IDLE"}
+                </span>
+              </button>
             </div>
           </header>
 
-          {/* Main Center Stage */}
-          <main className="flex-1 flex flex-col justify-between px-4 sm:px-8 md:px-12 lg:px-16 py-4 max-w-5xl mx-auto w-full relative z-10 pb-20 md:pb-6">
-            {/* Error Notification Banner */}
+          {/* Main Stage */}
+          <main className="flex-1 flex flex-col justify-between px-5 md:px-[35px] py-6 max-w-5xl mx-auto w-full relative z-10 pb-24 md:pb-8">
             {errorMessage && (
-              <div className="w-full max-w-2xl mx-auto mb-4 animate-fade-in-down">
+              <div className="w-full max-w-2xl mx-auto mb-4">
                 <ErrorState
                   message={errorMessage}
                   onDismiss={() => setErrorMessage(null)}
@@ -611,50 +658,58 @@ export const App: React.FC = () => {
               </div>
             )}
 
-            {/* HERO VIEW */}
             {!hasMessages ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center my-auto pt-1 pb-4 animate-fade-in-up">
-                {/* The Iridescent Nebula Orb (Explicitly exempt from straight edges) */}
-                <div className="mb-6 sm:mb-7">
-                  <IridescentOrb
-                    size="md"
-                    theme={theme}
-                    isStreaming={isStreaming}
-                    onClick={() => {
-                      handleSendQuestion(
-                        "Hello! What is this document about and what questions can I ask?"
-                      );
-                    }}
-                  />
-                </div>
-
-                {/* Greeting Typography */}
-                <div className="space-y-1.5 mb-7 animate-fade-in-up stagger-1">
-                  <div
-                    className={`text-xs sm:text-sm font-medium tracking-wide ${
-                      isLight ? "text-[#4C9DB0] font-semibold" : "text-zinc-400 font-medium"
-                    }`}
-                  >
-                    Hi, Hendricks
+              /* ============================================================ */
+              /* EMPTY / PROMPT HERO VIEW                                     */
+              /* ============================================================ */
+              <div className="flex-1 flex flex-col items-center justify-center my-auto py-4">
+                <div className="w-full max-w-2xl mb-8">
+                  <div className="flex items-center gap-2 text-[12px] leading-[15.6px] mb-4">
+                    <span
+                      className={
+                        isLight ? "text-black/55" : "text-[#AFDDFF]/80"
+                      }
+                    >
+                      01.
+                    </span>
+                    <span
+                      className={
+                        isLight ? "text-black" : "text-[#AFDDFF]"
+                      }
+                    >
+                      [ WORKSPACE //{" "}
+                      {selectedDocument?.status === "ready"
+                        ? "CONNECTED"
+                        : "STANDBY"}{" "}
+                      ]
+                    </span>
                   </div>
+
                   <h1
-                    className={`text-3xl sm:text-4xl md:text-[42px] font-bold tracking-tight drop-shadow-sm ${
-                      isLight ? "text-[#011936]" : "text-white"
+                    className={`font-graphik font-normal text-[32px] sm:text-[44px] md:text-[56px] leading-[1em] ${
+                      isLight ? "text-black" : "text-white"
                     }`}
                   >
-                    How can I help today?
+                    Ask Your Document. Verify Every Page.
                   </h1>
                   <p
-                    className={`text-xs sm:text-sm max-w-md mx-auto pt-0.5 leading-relaxed ${
-                      isLight ? "text-[#2e4d58]" : "text-zinc-400"
+                    className={`mt-4 text-[13px] leading-[18px] max-w-lg ${
+                      isLight ? "text-black/60" : "text-white/55"
                     }`}
                   >
-                    I'm here to help — from quick answers to smart recommendations.
+                    Query{" "}
+                    <span
+                      className={isLight ? "text-black font-medium" : "text-white font-medium"}
+                    >
+                      {selectedDocument?.filename || "your uploaded PDF"}
+                    </span>{" "}
+                    with hybrid BM25 + semantic retrieval and inspect grounded
+                    citations mapped directly to source pages.
                   </p>
                 </div>
 
-                {/* Central Floating Prompt Box */}
-                <div className="w-full max-w-2xl animate-fade-in-up stagger-2">
+                {/* Central Prompt Input */}
+                <div className="w-full max-w-2xl">
                   <MessageInput
                     disabled={isStreaming}
                     theme={theme}
@@ -665,236 +720,178 @@ export const App: React.FC = () => {
                   />
                 </div>
 
-                {/* Quick Action Cards Grid (Bottom) - Straight Brutalist Rectangles */}
-                <div className="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-7 animate-fade-in-up stagger-3">
-                  {/* Card 1: Surprise me! */}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSendQuestion(
-                        "Surprise me! Give me creative ideas, unusual connections, and key insights from this document."
-                      )
-                    }
-                    className={`p-4 text-left flex flex-col justify-between group cursor-pointer border ${
-                      isLight ? "card-light" : "card-dark"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <span
-                        className={`text-sm ${
-                          isLight ? "text-[#4C9DB0]" : "text-white"
-                        }`}
-                      >
-                        💬
-                      </span>
-                      <span
-                        className={`text-xs sm:text-sm font-semibold transition-colors ${
-                          isLight
-                            ? "text-[#011936] group-hover:text-[#4C9DB0]"
-                            : "text-white group-hover:text-zinc-200"
-                        }`}
-                      >
-                        Surprise me!
-                      </span>
-                    </div>
-                    <p
-                      className={`text-[11px] sm:text-xs leading-relaxed ${
-                        isLight ? "text-[#395d6a]" : "text-zinc-400"
+                {/* Quick Action Cards */}
+                <div className="w-full max-w-2xl grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+                  {[
+                    {
+                      num: "01",
+                      title: "SYNTHESIZE_INSIGHTS",
+                      desc: "Extract key takeaways and hidden connections across pages.",
+                      prompt:
+                        "Give me the core insights, key arguments, and unusual connections from this document.",
+                    },
+                    {
+                      num: "02",
+                      title: "EXTRACT_CITATIONS",
+                      desc: "Locate critical claims with verified page-level proof.",
+                      prompt:
+                        "What are the most critical sections and exact page citations in this document?",
+                    },
+                    {
+                      num: "03",
+                      title: "EXECUTIVE_SUMMARY",
+                      desc: "Condense dense PDF sections into concise bullet points.",
+                      prompt:
+                        "Summarise this document into clear, concise key points with page references.",
+                    },
+                  ].map((card) => (
+                    <button
+                      key={card.num}
+                      type="button"
+                      onClick={() => handleSendQuestion(card.prompt)}
+                      className={`group relative p-4 text-left border backdrop-blur-md transition-colors ${
+                        isLight
+                          ? "bg-white/75 border-black/20 hover:border-black hover:bg-[#AFDDFF]/35"
+                          : "bg-black/45 border-white/20 hover:border-[#AFDDFF] hover:bg-black/65"
                       }`}
                     >
-                      Surprise me with a creative idea or key insights.
-                    </p>
-                  </button>
-
-                  {/* Card 2: Inspect citations */}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSendQuestion(
-                        "What are the most critical sections and exact page citations in this document?"
-                      )
-                    }
-                    className={`p-4 text-left flex flex-col justify-between group cursor-pointer border ${
-                      isLight ? "card-light" : "card-dark"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <span
-                        className={`text-sm ${
-                          isLight ? "text-[#4C9DB0]" : "text-white"
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wide">
+                          <span
+                            className={
+                              isLight ? "text-black/50" : "text-[#AFDDFF]/80"
+                            }
+                          >
+                            {card.num}.
+                          </span>
+                          <span
+                            className={
+                              isLight ? "text-black" : "text-white"
+                            }
+                          >
+                            {card.title}
+                          </span>
+                        </div>
+                        <ArrowUpRight
+                          className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                            isLight ? "text-black/60" : "text-[#AFDDFF]"
+                          }`}
+                          strokeWidth={1.5}
+                        />
+                      </div>
+                      <p
+                        className={`text-[11px] leading-[15px] ${
+                          isLight ? "text-black/55" : "text-white/50"
                         }`}
                       >
-                        👤
-                      </span>
-                      <span
-                        className={`text-xs sm:text-sm font-semibold transition-colors ${
-                          isLight
-                            ? "text-[#011936] group-hover:text-[#4C9DB0]"
-                            : "text-white group-hover:text-zinc-200"
-                        }`}
-                      >
-                        Inspect citations
-                      </span>
-                    </div>
-                    <p
-                      className={`text-[11px] sm:text-xs leading-relaxed ${
-                        isLight ? "text-[#395d6a]" : "text-zinc-400"
-                      }`}
-                    >
-                      Verify source evidence with grounded page numbers.
-                    </p>
-                  </button>
-
-                  {/* Card 3: Summarise */}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSendQuestion(
-                        "Summarise this document into clear, concise key points with page references."
-                      )
-                    }
-                    className={`p-4 text-left flex flex-col justify-between group cursor-pointer border ${
-                      isLight ? "card-light" : "card-dark"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <span
-                        className={`text-sm ${
-                          isLight ? "text-[#4C9DB0]" : "text-white"
-                        }`}
-                      >
-                        📄
-                      </span>
-                      <span
-                        className={`text-xs sm:text-sm font-semibold transition-colors ${
-                          isLight
-                            ? "text-[#011936] group-hover:text-[#4C9DB0]"
-                            : "text-white group-hover:text-zinc-200"
-                        }`}
-                      >
-                        Summarise
-                      </span>
-                    </div>
-                    <p
-                      className={`text-[11px] sm:text-xs leading-relaxed ${
-                        isLight ? "text-[#395d6a]" : "text-zinc-400"
-                      }`}
-                    >
-                      Summarise a document or text in seconds.
-                    </p>
-                  </button>
+                        {card.desc}
+                      </p>
+                    </button>
+                  ))}
                 </div>
 
-                {/* Bottom Security / Privacy Footer */}
+                {/* Privacy / Grounding Footer */}
                 <div
-                  className={`mt-8 flex items-center justify-center gap-1.5 text-[11px] font-normal ${
-                    isLight ? "text-[#4C9DB0]" : "text-zinc-500"
+                  className={`mt-8 flex items-center justify-center gap-2 text-[11px] uppercase tracking-wide ${
+                    isLight ? "text-black/50" : "text-white/45"
                   }`}
                 >
-                  <span>🔒</span>
+                  <Lock className="w-3 h-3" strokeWidth={1.5} />
                   <span>
-                    Your ideas stay yours. Private, secure, and grounded in your
-                    documents.
+                    STRICT_GROUNDING_ENABLED · VERIFIED_PASSAGE_CITATIONS
                   </span>
                 </div>
               </div>
             ) : (
-            /* ============================================================== */
-            /* CHAT CONVERSATION STREAM VIEW                                  */
-            /* ============================================================== */
-            <div className="flex-1 flex flex-col justify-between max-w-3xl w-full mx-auto animate-fade-in-up">
-              {/* Header inside chat */}
-              <div
-                className={`flex items-center justify-between pb-4 border-b mb-4 ${
-                  isLight ? "border-[#4C9DB0]/20" : "border-white/10"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <IridescentOrb size="sm" isStreaming={isStreaming} theme={theme} />
+              /* ============================================================ */
+              /* CHAT CONVERSATION STREAM VIEW                                */
+              /* ============================================================ */
+              <div className="flex-1 flex flex-col justify-between max-w-3xl w-full mx-auto">
+                {/* Chat Subheader */}
+                <div
+                  className={`flex items-center justify-between pb-4 border-b mb-4 ${
+                    isLight ? "border-black/15" : "border-white/15"
+                  }`}
+                >
                   <div>
-                    <h2
-                      className={`text-base font-bold flex items-center gap-2 ${
-                        isLight ? "text-[#011936]" : "text-white"
+                    <div
+                      className={`text-[11px] uppercase tracking-wide mb-0.5 ${
+                        isLight ? "text-black/60" : "text-[#AFDDFF]"
                       }`}
                     >
-                      <span>DocuMind Grounded Q&A</span>
-                    </h2>
+                      [ GROUNDED_QA_SESSION ]
+                    </div>
                     <p
-                      className={`text-xs truncate max-w-xs sm:max-w-md ${
-                        isLight ? "text-[#395d6a]" : "text-zinc-400"
+                      className={`text-[13px] truncate max-w-xs sm:max-w-md ${
+                        isLight ? "text-black" : "text-white/85"
                       }`}
                     >
-                      {selectedDocument?.filename || "Sample PDF Guide"}
+                      {selectedDocument?.filename || "Active PDF"}
                     </p>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setMessages([])}
-                    className={`btn-tactile border px-3 py-1.5 text-xs transition-colors ${
+                    className={`border px-3 py-1.5 text-[11px] uppercase tracking-wide transition-colors ${
                       isLight
-                        ? "border-[#4C9DB0]/30 bg-[#FFFDF7] text-[#011936] hover:bg-[#4C9DB0] hover:text-white"
-                        : "border-white/20 bg-[#161616] text-zinc-300 hover:text-black hover:bg-white"
+                        ? "border-black/25 bg-white text-black hover:bg-[#AFDDFF] hover:border-black"
+                        : "border-white/25 bg-black text-white hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                     }`}
                   >
-                    New Topic
+                    NEW_QUERY
                   </button>
                 </div>
-              </div>
 
-              {/* Messages Stream */}
-              <div className="flex-1 overflow-y-auto space-y-4 pr-1 mb-4 scroll-smooth">
-                {messages.map((message) => (
-                  <ChatMessage
-                    key={message.id}
-                    message={message}
-                    theme={theme}
-                    onOpenCitationPage={handleCitationOpen}
-                  />
-                ))}
-
-                {isStreaming && (
-                  <div className="py-2">
-                    <StreamingIndicator
-                      isStreaming={isStreaming}
+                {/* Messages Stream */}
+                <div className="flex-1 overflow-y-auto space-y-4 pr-1 mb-4">
+                  {messages.map((message) => (
+                    <ChatMessage
+                      key={message.id}
+                      message={message}
                       theme={theme}
-                      onStopStream={() => abortControllerRef.current?.abort()}
+                      onOpenCitationPage={handleCitationOpen}
                     />
-                  </div>
-                )}
+                  ))}
 
-                <div ref={chatBottomRef} />
+                  {isStreaming && (
+                    <div className="py-2">
+                      <StreamingIndicator
+                        isStreaming={isStreaming}
+                        theme={theme}
+                        onStopStream={() => abortControllerRef.current?.abort()}
+                      />
+                    </div>
+                  )}
+
+                  <div ref={chatBottomRef} />
+                </div>
+
+                {/* Bottom Input */}
+                <div className="w-full pt-2">
+                  <MessageInput
+                    disabled={isStreaming}
+                    theme={theme}
+                    activeDocumentName={selectedDocument?.filename}
+                    onSendQuestion={handleSendQuestion}
+                    onOpenUploadModal={() => setShowDocumentsModal(true)}
+                    onOpenToolsModal={() => setShowToolsModal(true)}
+                  />
+                </div>
               </div>
-
-              {/* Bottom Input Box */}
-              <div className="w-full pt-2">
-                <MessageInput
-                  disabled={isStreaming}
-                  theme={theme}
-                  activeDocumentName={selectedDocument?.filename}
-                  onSendQuestion={handleSendQuestion}
-                  onOpenUploadModal={() => setShowDocumentsModal(true)}
-                  onOpenToolsModal={() => setShowToolsModal(true)}
-                />
-              </div>
-            </div>
-          )}
-        </main>
-      </div>
-
-      {/* Close Desktop Frame Container */}
+            )}
+          </main>
+        </div>
       </div>
 
       {/* ==================================================================== */}
-      {/* MOBILE BOTTOM NAVIGATION BAR (< 768px Phones & Tablets)             */}
+      {/* MOBILE BOTTOM NAVIGATION (< 768px)                                   */}
       {/* ==================================================================== */}
       <div
-        className={`md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 border px-4 py-2 flex items-center gap-4 shadow-[0_10px_35px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-colors duration-300 ${
+        className={`md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 border px-3 py-2 flex items-center gap-3 backdrop-blur-md ${
           isLight
-            ? "bg-[#FFF5D6]/95 border-[#4C9DB0]/40 text-[#011936]"
-            : "bg-[#0e0e0e]/95 border-white/20 text-white"
+            ? "bg-white/95 border-black/25 text-black"
+            : "bg-black/95 border-white/25 text-white"
         }`}
       >
         <button
@@ -903,129 +900,95 @@ export const App: React.FC = () => {
             setMessages([]);
             setViewerPage(null);
           }}
-          className={`btn-tactile w-8 h-8 border flex items-center justify-center ${
+          className={`w-8 h-8 border flex items-center justify-center ${
             isLight
-              ? "bg-[#4C9DB0] text-white border-[#4C9DB0]"
-              : "bg-white text-black border-white"
+              ? "bg-black text-[#AFDDFF] border-black"
+              : "bg-[#AFDDFF] text-black border-[#AFDDFF]"
           }`}
-          title="Home"
+          title="Overview"
         >
-          <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-          </svg>
+          <Home className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
           type="button"
           onClick={() => setShowDocumentsModal(true)}
-          className={`btn-tactile p-2 border ${
+          className={`p-2 border ${
             isLight
-              ? "border-[#4C9DB0]/20 text-[#011936] hover:bg-[#4C9DB0] hover:text-white"
-              : "border-white/10 text-zinc-300 hover:text-white hover:border-white hover:bg-white/10"
+              ? "border-black/20 text-black hover:bg-[#AFDDFF]"
+              : "border-white/20 text-white hover:border-[#AFDDFF]"
           }`}
-          title="PDF Documents"
+          title="Documents"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
+          <FileText className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
           type="button"
           onClick={handleCreateConversation}
-          className={`btn-tactile p-2 border ${
+          className={`p-2 border ${
             isLight
-              ? "border-[#4C9DB0]/20 text-[#011936] hover:bg-[#4C9DB0] hover:text-white"
-              : "border-white/10 text-zinc-300 hover:text-white hover:border-white hover:bg-white/10"
+              ? "border-black/20 text-black hover:bg-[#AFDDFF]"
+              : "border-white/20 text-white hover:border-[#AFDDFF]"
           }`}
           title="New Chat"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
-          </svg>
+          <Plus className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
           type="button"
           onClick={() => setShowHistoryModal(true)}
-          className={`btn-tactile p-2 border ${
+          className={`p-2 border ${
             isLight
-              ? "border-[#4C9DB0]/20 text-[#011936] hover:bg-[#4C9DB0] hover:text-white"
-              : "border-white/10 text-zinc-300 hover:text-white hover:border-white hover:bg-white/10"
+              ? "border-black/20 text-black hover:bg-[#AFDDFF]"
+              : "border-white/20 text-white hover:border-[#AFDDFF]"
           }`}
-          title="Chat History"
+          title="History"
         >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className={`btn-tactile p-2 border ${
-            isLight
-              ? "border-[#4C9DB0] bg-[#4C9DB0] text-white"
-              : "border-white/30 bg-white/10 text-white hover:bg-white hover:text-black"
-          }`}
-          title={isLight ? "Dark Mode" : "Light Mode"}
-        >
-          {isLight ? (
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <circle cx="12" cy="12" r="5" />
-              <path strokeLinecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
-            </svg>
-          ) : (
-            <svg className="w-4 h-4 fill-none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-            </svg>
-          )}
+          <Clock className="w-4 h-4" strokeWidth={1.5} />
         </button>
       </div>
 
       {/* ==================================================================== */}
-      {/* DOCUMENT MANAGEMENT MODAL                                            */}
+      {/* DOCUMENT LIBRARY MODAL                                               */}
       {/* ==================================================================== */}
       {showDocumentsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in-down">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
           <div
-            className={`w-full max-w-lg border p-6 shadow-2xl space-y-5 animate-scale-up ${
+            className={`relative w-full max-w-lg border p-6 space-y-5 ${
               isLight
-                ? "bg-[#FFFDF7] border-[#4C9DB0] text-[#011936]"
-                : "bg-[#0e0e0e] border-white/20 text-white"
+                ? "bg-white border-black text-black"
+                : "bg-black border-[#AFDDFF] text-white"
             }`}
           >
             <div
               className={`flex items-center justify-between pb-3 border-b ${
-                isLight ? "border-[#4C9DB0]/20" : "border-white/10"
+                isLight ? "border-black/15" : "border-white/15"
               }`}
             >
               <div>
-                <h3
-                  className={`text-base font-bold ${
-                    isLight ? "text-[#011936]" : "text-white"
-                  }`}
-                >
-                  Document Library
+                <h3 className="font-graphik text-[18px]">
+                  DOCUMENT_LIBRARY
                 </h3>
                 <p
-                  className={`text-xs ${
-                    isLight ? "text-[#395d6a]" : "text-zinc-400"
+                  className={`text-[11px] uppercase tracking-wide mt-0.5 ${
+                    isLight ? "text-black/55" : "text-white/50"
                   }`}
                 >
-                  Select a document to ask questions or upload new PDFs
+                  Select an indexed PDF or upload new documents
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowDocumentsModal(false)}
-                className={`btn-tactile p-1.5 ${
+                className={`border p-1.5 transition-colors ${
                   isLight
-                    ? "text-[#011936] hover:text-[#4C9DB0]"
-                    : "text-zinc-400 hover:text-white"
+                    ? "border-black/25 hover:bg-black hover:text-white"
+                    : "border-white/25 hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                 }`}
               >
-                ✕
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
@@ -1039,11 +1002,11 @@ export const App: React.FC = () => {
 
             <div className="space-y-2">
               <h4
-                className={`text-xs font-semibold uppercase tracking-wider ${
-                  isLight ? "text-[#4C9DB0]" : "text-zinc-400"
+                className={`text-[11px] uppercase tracking-wider ${
+                  isLight ? "text-black/60" : "text-[#AFDDFF]"
                 }`}
               >
-                Uploaded PDFs ({documents.length})
+                INDEXED_PDFS ({documents.length})
               </h4>
               <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
                 {documents.map((doc) => {
@@ -1051,14 +1014,14 @@ export const App: React.FC = () => {
                   return (
                     <div
                       key={doc.id}
-                      className={`flex items-center justify-between p-3 border transition-all duration-200 ${
+                      className={`flex items-center justify-between p-3 border transition-colors ${
                         isSelected
                           ? isLight
-                            ? "bg-[#4C9DB0]/15 border-[#4C9DB0] text-[#011936] font-semibold"
-                            : "bg-white/15 border-white text-white font-semibold"
+                            ? "bg-[#AFDDFF]/25 border-black text-black"
+                            : "bg-[#AFDDFF]/10 border-[#AFDDFF] text-white"
                           : isLight
-                          ? "bg-[#FFF9E6] border-[#4C9DB0]/20 text-[#011936] hover:border-[#4C9DB0]"
-                          : "bg-[#141414] border-white/10 text-zinc-200 hover:border-white/40"
+                          ? "bg-[#F4F7FA] border-black/15 text-black hover:border-black"
+                          : "bg-white/[0.02] border-white/15 text-white hover:border-white/40"
                       }`}
                     >
                       <button
@@ -1068,12 +1031,12 @@ export const App: React.FC = () => {
                           setViewerPage(null);
                           setShowDocumentsModal(false);
                         }}
-                        className="btn-tactile flex-1 text-left min-w-0"
+                        className="flex-1 text-left min-w-0"
                       >
-                        <div className="text-xs font-semibold truncate">
+                        <div className="text-[13px] truncate">
                           {doc.filename}
                         </div>
-                        <div className="mt-1 flex items-center gap-2">
+                        <div className="mt-1.5 flex items-center gap-2">
                           <DocumentStatus
                             status={doc.status}
                             pageCount={doc.page_count}
@@ -1086,14 +1049,14 @@ export const App: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleDeleteDocument(doc.id)}
-                        className={`btn-tactile ml-3 p-1.5 transition-colors ${
+                        className={`ml-3 p-1.5 border transition-colors ${
                           isLight
-                            ? "text-slate-400 hover:text-rose-600"
-                            : "text-zinc-500 hover:text-white"
+                            ? "border-black/15 text-black/50 hover:text-rose-600 hover:border-rose-600"
+                            : "border-white/15 text-white/50 hover:text-rose-400 hover:border-rose-400"
                         }`}
                         title="Delete Document"
                       >
-                        🗑
+                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                       </button>
                     </div>
                   );
@@ -1108,47 +1071,41 @@ export const App: React.FC = () => {
       {/* CONVERSATION HISTORY MODAL                                           */}
       {/* ==================================================================== */}
       {showHistoryModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in-down">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
           <div
-            className={`w-full max-w-md border p-6 shadow-2xl space-y-4 animate-scale-up ${
+            className={`w-full max-w-md border p-6 space-y-4 ${
               isLight
-                ? "bg-[#FFFDF7] border-[#4C9DB0] text-[#011936]"
-                : "bg-[#0e0e0e] border-white/20 text-white"
+                ? "bg-white border-black text-black"
+                : "bg-black border-[#AFDDFF] text-white"
             }`}
           >
             <div
               className={`flex items-center justify-between pb-3 border-b ${
-                isLight ? "border-[#4C9DB0]/20" : "border-white/10"
+                isLight ? "border-black/15" : "border-white/15"
               }`}
             >
-              <h3
-                className={`text-base font-bold ${
-                  isLight ? "text-[#011936]" : "text-white"
-                }`}
-              >
-                Chat History
-              </h3>
+              <h3 className="font-graphik text-[18px]">CHAT_THREADS</h3>
               <button
                 type="button"
                 onClick={() => setShowHistoryModal(false)}
-                className={`btn-tactile p-1 ${
+                className={`border p-1.5 transition-colors ${
                   isLight
-                    ? "text-[#011936] hover:text-[#4C9DB0]"
-                    : "text-zinc-400 hover:text-white"
+                    ? "border-black/25 hover:bg-black hover:text-white"
+                    : "border-white/25 hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                 }`}
               >
-                ✕
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
             <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
               {conversations.length === 0 ? (
                 <p
-                  className={`text-xs p-4 text-center ${
-                    isLight ? "text-[#395d6a]" : "text-zinc-400"
+                  className={`text-[12px] p-4 text-center ${
+                    isLight ? "text-black/55" : "text-white/50"
                   }`}
                 >
-                  No conversation threads for this document yet.
+                  No threads for this document yet.
                 </p>
               ) : (
                 conversations.map((conv) => (
@@ -1159,18 +1116,18 @@ export const App: React.FC = () => {
                       setActiveConvId(conv.id);
                       setShowHistoryModal(false);
                     }}
-                    className={`btn-tactile w-full text-left p-3 border text-xs transition-all ${
+                    className={`w-full text-left p-3 border text-[12px] transition-colors ${
                       conv.id === activeConvId
                         ? isLight
-                          ? "bg-[#4C9DB0]/20 border-[#4C9DB0] text-[#011936] font-semibold"
-                          : "bg-white/15 border-white text-white font-semibold"
+                          ? "bg-[#AFDDFF]/25 border-black text-black"
+                          : "bg-[#AFDDFF]/10 border-[#AFDDFF] text-white"
                         : isLight
-                        ? "bg-[#FFF9E6] border-[#4C9DB0]/20 text-[#011936] hover:border-[#4C9DB0]"
-                        : "bg-[#141414] border-white/10 text-zinc-300 hover:border-white/30"
+                        ? "bg-[#F4F7FA] border-black/15 text-black hover:border-black"
+                        : "bg-white/[0.02] border-white/15 text-white/80 hover:border-white/40"
                     }`}
                   >
-                    <div className="truncate">{conv.title}</div>
-                    <div className="mt-1 text-[10px] opacity-70">
+                    <div className="truncate font-medium">{conv.title}</div>
+                    <div className="mt-1 text-[10px] opacity-60">
                       {new Date(conv.created_date).toLocaleString()}
                     </div>
                   </button>
@@ -1182,129 +1139,86 @@ export const App: React.FC = () => {
       )}
 
       {/* ==================================================================== */}
-      {/* TOOLS & SETTINGS MODAL                                               */}
+      {/* TOOLS & ENGINE PARAMETERS MODAL                                      */}
       {/* ==================================================================== */}
       {showToolsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fade-in-down">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
           <div
-            className={`w-full max-w-md border p-6 shadow-2xl space-y-4 animate-scale-up ${
+            className={`w-full max-w-md border p-6 space-y-4 ${
               isLight
-                ? "bg-[#FFFDF7] border-[#4C9DB0] text-[#011936]"
-                : "bg-[#0e0e0e] border-white/20 text-white"
+                ? "bg-white border-black text-black"
+                : "bg-black border-[#AFDDFF] text-white"
             }`}
           >
             <div
               className={`flex items-center justify-between pb-3 border-b ${
-                isLight ? "border-[#4C9DB0]/20" : "border-white/10"
+                isLight ? "border-black/15" : "border-white/15"
               }`}
             >
-              <h3
-                className={`text-base font-bold ${
-                  isLight ? "text-[#011936]" : "text-white"
-                }`}
-              >
-                RAG Engine Settings
-              </h3>
+              <h3 className="font-graphik text-[18px]">RAG_PARAMETERS</h3>
               <button
                 type="button"
                 onClick={() => setShowToolsModal(false)}
-                className={`btn-tactile p-1 ${
+                className={`border p-1.5 transition-colors ${
                   isLight
-                    ? "text-[#011936] hover:text-[#4C9DB0]"
-                    : "text-zinc-400 hover:text-white"
+                    ? "border-black/25 hover:bg-black hover:text-white"
+                    : "border-white/25 hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                 }`}
               >
-                ✕
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            <div
-              className={`space-y-3 text-xs ${
-                isLight ? "text-[#011936]" : "text-zinc-300"
-              }`}
-            >
-              <div
-                className={`flex items-center justify-between p-3 border ${
-                  isLight
-                    ? "bg-[#FFF9E6] border-[#4C9DB0]/30"
-                    : "bg-[#141414] border-white/10"
-                }`}
-              >
-                <div>
-                  <div className="font-semibold">Citation Strictness</div>
-                  <div
-                    className={`text-[11px] ${
-                      isLight ? "text-[#395d6a]" : "text-zinc-500"
-                    }`}
-                  >
-                    Verify against stored chunk metadata
-                  </div>
-                </div>
-                <span
-                  className={`px-2.5 py-1 border font-bold ${
+            <div className="space-y-3 text-[12px]">
+              {[
+                {
+                  title: "CITATION_STRICTNESS",
+                  desc: "Cross-check passages against Chunk metadata",
+                  badge: "ACTIVE",
+                },
+                {
+                  title: "HYBRID_RETRIEVAL",
+                  desc: "BM25 + dense cosine similarity via RRF (k=60)",
+                  badge: "TOP_5",
+                },
+                {
+                  title: "CHUNK_WINDOW",
+                  desc: "800 chars / 150 overlap (cross-page carry)",
+                  badge: "800/150",
+                },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  className={`flex items-center justify-between p-3 border ${
                     isLight
-                      ? "bg-[#4C9DB0]/15 border-[#4C9DB0] text-[#4C9DB0]"
-                      : "bg-white/15 border-white text-white"
+                      ? "bg-[#F4F7FA] border-black/15"
+                      : "bg-white/[0.02] border-white/15"
                   }`}
                 >
-                  Active
-                </span>
-              </div>
-
-              <div
-                className={`flex items-center justify-between p-3 border ${
-                  isLight
-                    ? "bg-[#FFF9E6] border-[#4C9DB0]/30"
-                    : "bg-[#141414] border-white/10"
-                }`}
-              >
-                <div>
-                  <div className="font-semibold">Offline Fallback</div>
-                  <div
-                    className={`text-[11px] ${
-                      isLight ? "text-[#395d6a]" : "text-zinc-500"
-                    }`}
-                  >
-                    Deterministic local n-gram vectors
+                  <div>
+                    <div className="uppercase tracking-wide font-medium">
+                      {item.title}
+                    </div>
+                    <div
+                      className={`text-[11px] mt-0.5 ${
+                        isLight ? "text-black/55" : "text-white/50"
+                      }`}
+                    >
+                      {item.desc}
+                    </div>
                   </div>
+                  <span className="rounded-[3px] bg-[#AFDDFF] text-black px-[6px] py-[2px] text-[11px]">
+                    {item.badge}
+                  </span>
                 </div>
-                <span
-                  className={`px-2.5 py-1 border font-bold ${
-                    isLight
-                      ? "bg-[#4C9DB0]/10 border-[#4C9DB0]/40 text-[#4C9DB0]"
-                      : "bg-white/10 border-white/20 text-white"
-                  }`}
-                >
-                  Auto
-                </span>
-              </div>
-
-              <div
-                className={`flex items-center justify-between p-3 border ${
-                  isLight
-                    ? "bg-[#FFF9E6] border-[#4C9DB0]/30"
-                    : "bg-[#141414] border-white/10"
-                }`}
-              >
-                <div>
-                  <div className="font-semibold">Chunking Window</div>
-                  <div
-                    className={`text-[11px] ${
-                      isLight ? "text-[#395d6a]" : "text-zinc-500"
-                    }`}
-                  >
-                    800 chars / 150 overlap (Sentence-snapped)
-                  </div>
-                </div>
-                <span className="font-mono">800/150</span>
-              </div>
+              ))}
             </div>
           </div>
         </div>
       )}
 
       {/* ==================================================================== */}
-      {/* SIDE-BY-SIDE / MOBILE DRAWER PDF PAGE VIEWER                         */}
+      {/* PDF PAGE VIEWER DRAWER                                               */}
       {/* ==================================================================== */}
       {selectedDocument && viewerPage && (
         <PdfPageViewer

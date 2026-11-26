@@ -2,232 +2,168 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-  }
-  body {
-    @apply antialiased transition-colors duration-300;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-/* ============================================================================ */
-/* STRICT RULE: REMOVE EVERY CURVED LINE EXCEPT IRIDESCENT NEBULA ORB           */
-/* ============================================================================ */
-
-*:not(.orb-element):not(.orb-element *) {
-  border-radius: 0 !important;
+body {
+  background: #000;
+  overflow-x: hidden;
+  font-family: "Manrope", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* ============================================================================ */
-/* GPU-ACCELERATED KEYFRAMES & TRANSITIONS                                      */
-/* ============================================================================ */
-
-@keyframes orb-float {
-  0%, 100% {
-    transform: translateY(0px) scale(1);
-    filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.12)) drop-shadow(0 0 50px rgba(0, 0, 0, 0.9));
-  }
-  50% {
-    transform: translateY(-8px) scale(1.02);
-    filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.22)) drop-shadow(0 0 75px rgba(0, 0, 0, 0.95));
-  }
+.font-graphik {
+  font-family: "Graphik LCG Regular Regular", "Graphik LCG", sans-serif;
 }
 
-@keyframes orb-swirl {
-  0% {
-    transform: rotate(0deg) scale(1);
-  }
-  50% {
-    transform: rotate(180deg) scale(1.08);
-  }
-  100% {
-    transform: rotate(360deg) scale(1);
-  }
+.font-manrope {
+  font-family: "Manrope", sans-serif;
 }
 
-@keyframes orb-pulse-light {
-  0%, 100% {
-    opacity: 0.85;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-}
-
-@keyframes fade-in-up {
-  0% {
+@keyframes fadeUp {
+  from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(18px);
   }
-  100% {
+  to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-@keyframes fade-in-down {
-  0% {
+@keyframes fadeIn {
+  from {
     opacity: 0;
-    transform: translateY(-12px);
   }
-  100% {
+  to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
-@keyframes fade-in-scale {
-  0% {
+@keyframes slideInLeft {
+  from {
     opacity: 0;
-    transform: scale(0.95);
+    transform: translateX(-20px);
   }
-  100% {
+  to {
     opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes slide-in-right {
-  0% {
-    transform: translateX(100%);
-    opacity: 0.7;
-  }
-  100% {
     transform: translateX(0);
-    opacity: 1;
   }
 }
 
-/* Animation utility classes */
-.animate-orb-float {
-  animation: orb-float 6.5s ease-in-out infinite;
-  will-change: transform, filter;
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
-.animate-orb-swirl {
-  animation: orb-swirl 14s linear infinite;
-  will-change: transform;
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-.animate-orb-pulse {
-  animation: orb-pulse-light 4s ease-in-out infinite;
-  will-change: opacity, transform;
+@keyframes drawLine {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 100;
+  }
+  to {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
 }
 
-.animate-fade-in-up {
-  animation: fade-in-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
+@keyframes gridReveal {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
 }
 
-.animate-fade-in-down {
-  animation: fade-in-down 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
+@keyframes gridRevealH {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
 }
 
-.animate-scale-up {
-  animation: fade-in-scale 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
+.anim-fade-up {
+  opacity: 0;
+  animation: fadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-slide-in-right {
-  animation: slide-in-right 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform;
+.anim-fade-in {
+  opacity: 0;
+  animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Stagger delays */
-.stagger-1 {
-  animation-delay: 0.05s;
-}
-.stagger-2 {
-  animation-delay: 0.1s;
-}
-.stagger-3 {
-  animation-delay: 0.15s;
-}
-.stagger-4 {
-  animation-delay: 0.2s;
+.anim-slide-left {
+  opacity: 0;
+  animation: slideInLeft 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* ============================================================================ */
-/* THEME BACKGROUNDS & CARD SURFACES                                            */
-/* ============================================================================ */
-
-/* Dark Mode: Pure Matte Black & Crisp White (Zero Blue) */
-.theme-dark-canvas {
-  background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.04) 0%, #0d0d0d 50%, #000000 90%),
-              #000000;
-  background-attachment: fixed;
+.anim-slide-right {
+  opacity: 0;
+  animation: slideInRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Light Mode: Moonstone #4C9DB0 + Vanilla #FFEBAF */
-.theme-light-canvas {
-  background: radial-gradient(circle at 50% 20%, rgba(76, 157, 176, 0.3) 0%, rgba(255, 235, 175, 0.92) 55%, #FFEBAF 95%),
-              #FFEBAF;
-  background-attachment: fixed;
+.anim-scale-in {
+  opacity: 0;
+  animation: scaleIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Dark Card: Matte Black & White */
-.card-dark {
-  background: rgba(18, 18, 18, 0.95);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 15px 45px -10px rgba(0, 0, 0, 0.95);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.card-dark:hover {
-  background: #1c1c1c;
-  border-color: #FFFFFF;
-  transform: translateY(-3px);
-  box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.98), 0 0 20px 0 rgba(255, 255, 255, 0.18);
+.anim-grid-v {
+  opacity: 0;
+  transform-origin: top;
+  animation: gridReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Light Card */
-.card-light {
-  background: rgba(255, 251, 238, 0.92);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(76, 157, 176, 0.4);
-  box-shadow: 0 15px 45px -10px rgba(76, 157, 176, 0.2);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.card-light:hover {
-  background: #FFFFFF;
-  border-color: #4C9DB0;
-  transform: translateY(-3px);
-  box-shadow: 0 20px 50px -10px rgba(76, 157, 176, 0.3), 0 0 20px 0 rgba(76, 157, 176, 0.35);
+.anim-grid-h {
+  opacity: 0;
+  transform-origin: left;
+  animation: gridRevealH 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Tactile button press effect */
-.btn-tactile {
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
-}
-.btn-tactile:hover {
-  transform: translateY(-1.5px);
-}
-.btn-tactile:active {
-  transform: translateY(0.5px) scale(0.97);
-  transition-duration: 0.08s;
+.anim-draw-line {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: drawLine 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Sharp rectangular custom scrollbar */
+/* Sharp architectural scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
-  border-radius: 0px !important;
-  transition: background-color 0.2s;
+  background: rgba(175, 221, 255, 0.25);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.6);
+  background: rgba(175, 221, 255, 0.55);
 }

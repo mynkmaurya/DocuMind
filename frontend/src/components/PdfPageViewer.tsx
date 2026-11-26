@@ -1,4 +1,5 @@
 import React from "react";
+import { X, FileText, ChevronLeft, ChevronRight } from "lucide-react";
 import { Citation } from "../types/documind";
 
 interface PdfPageViewerProps {
@@ -27,93 +28,91 @@ export const PdfPageViewer: React.FC<PdfPageViewerProps> = ({
   const isLight = theme === "light";
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end">
-      {/* Dimmed backdrop with smooth fade-in */}
+    <div className="fixed inset-0 z-50 flex justify-end font-manrope">
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm"
         aria-hidden="true"
       />
 
-      {/* Drawer panel with smooth slide-in */}
       <aside
         aria-label={`PDF viewer opened to page ${activePage}`}
-        className={`relative z-10 flex h-full w-full max-w-full flex-col border-l backdrop-blur-2xl animate-slide-in-right sm:w-[480px] lg:w-[560px] xl:w-[640px] ${
+        className={`relative z-10 flex h-full w-full max-w-full flex-col border-l sm:w-[480px] lg:w-[560px] xl:w-[640px] ${
           isLight
-            ? "border-[#4C9DB0]/30 bg-[#FFFDF7]/98 text-[#011936] shadow-[0_0_60px_rgba(76,157,176,0.3)]"
-            : "border-white/15 bg-[#0a0a0a]/98 text-white shadow-[0_0_60px_rgba(0,0,0,0.95)]"
+            ? "border-black/25 bg-[#F4F7FA] text-black"
+            : "border-[#AFDDFF]/40 bg-black text-white"
         }`}
       >
         {/* Top Header */}
         <div
           className={`flex items-center justify-between border-b px-4 py-3 ${
             isLight
-              ? "border-[#4C9DB0]/20 bg-[#FFF9E6]"
-              : "border-white/10 bg-[#121212]"
+              ? "border-black/15 bg-white"
+              : "border-white/15 bg-black"
           }`}
         >
           <div className="flex items-center gap-2.5 min-w-0">
             <span
-              className={`shrink-0 border px-2.5 py-0.5 text-xs font-bold ${
+              className={`shrink-0 rounded-[3px] px-[6px] py-[2px] text-[11px] uppercase tracking-wide ${
                 isLight
-                  ? "bg-[#4C9DB0]/15 border-[#4C9DB0]/30 text-[#4C9DB0]"
-                  : "bg-white/10 border-white/20 text-white"
+                  ? "bg-black text-[#AFDDFF]"
+                  : "bg-[#AFDDFF] text-black"
               }`}
             >
-              Page {activePage}
-              {pageCount ? ` of ${pageCount}` : ""}
+              PAGE_{String(activePage).padStart(2, "0")}
+              {pageCount ? ` // ${String(pageCount).padStart(2, "0")}` : ""}
             </span>
             <span
-              className={`truncate text-xs font-medium ${
-                isLight ? "text-[#011936]" : "text-zinc-200"
+              className={`truncate text-[12px] ${
+                isLight ? "text-black/80" : "text-white/80"
               }`}
             >
-              {documentName || "PDF Document"}
+              {documentName || "PDF_DOCUMENT"}
             </span>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className={`btn-tactile shrink-0 border p-1.5 text-xs font-semibold transition-colors ${
+            className={`shrink-0 border p-1.5 transition-colors ${
               isLight
-                ? "border-[#4C9DB0]/30 text-[#011936] hover:bg-[#4C9DB0] hover:text-white"
-                : "border-white/20 bg-[#161616] text-zinc-300 hover:text-black hover:bg-white"
+                ? "border-black/25 bg-[#F4F7FA] text-black hover:bg-black hover:text-white"
+                : "border-white/25 bg-black text-white hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
             }`}
             title="Close PDF Preview"
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* Verified citation excerpt highlight banner */}
+        {/* Verified citation excerpt banner */}
         {activeCitation && (
           <div
-            className={`border-b px-4 py-3 text-xs backdrop-blur-sm animate-fade-in-down ${
+            className={`border-b px-4 py-3 text-[12px] ${
               isLight
-                ? "border-[#4C9DB0]/20 bg-[#FFEBAF]/50 text-[#011936]"
-                : "border-white/10 bg-[#141414] text-zinc-300"
+                ? "border-black/15 bg-white text-black"
+                : "border-white/15 bg-[#05080c] text-white"
             }`}
           >
             <div
-              className={`flex items-center gap-1.5 font-semibold mb-1 ${
-                isLight ? "text-[#4C9DB0]" : "text-white"
+              className={`flex items-center gap-2 text-[11px] uppercase tracking-wider mb-1.5 ${
+                isLight ? "text-black" : "text-[#AFDDFF]"
               }`}
             >
               <span
-                className={`w-1.5 h-1.5 animate-ping ${
-                  isLight ? "bg-[#4C9DB0]" : "bg-white"
+                className={`w-1.5 h-1.5 ${
+                  isLight ? "bg-black" : "bg-[#AFDDFF]"
                 }`}
               />
-              <span>Verified Grounded Passage (Page {activeCitation.page_number})</span>
+              <span>
+                [ VERIFIED_PASSAGE // PAGE_{String(activeCitation.page_number).padStart(2, "0")} ]
+              </span>
             </div>
             <p
-              className={`italic leading-relaxed p-2.5 border shadow-inner ${
+              className={`leading-relaxed p-3 border-l-2 ${
                 isLight
-                  ? "text-[#011936] bg-[#FFFDF7] border-[#4C9DB0]/30"
-                  : "text-zinc-100 bg-[#0e0e0e] border-white/10"
+                  ? "text-black/80 bg-[#F4F7FA] border-black"
+                  : "text-white/80 bg-black border-[#AFDDFF]"
               }`}
             >
               “{activeCitation.excerpt}”
@@ -124,7 +123,7 @@ export const PdfPageViewer: React.FC<PdfPageViewerProps> = ({
         {/* Main Document Content View */}
         <div
           className={`flex-1 overflow-y-auto p-3 sm:p-4 ${
-            isLight ? "bg-[#FFF9E6]" : "bg-[#000000]"
+            isLight ? "bg-[#F4F7FA]" : "bg-black"
           }`}
         >
           {isBlobUrl ? (
@@ -132,107 +131,109 @@ export const PdfPageViewer: React.FC<PdfPageViewerProps> = ({
               key={`${pdfUrl}#page=${activePage}`}
               src={`${pdfUrl}#page=${activePage}`}
               title={`PDF Document Page ${activePage}`}
-              className={`h-full w-full border bg-white shadow-2xl ${
-                isLight ? "border-[#4C9DB0]/30" : "border-white/15"
+              className={`h-full w-full border bg-white ${
+                isLight ? "border-black/25" : "border-white/20"
               }`}
             />
           ) : (
             <div
-              className={`mx-auto flex h-full max-w-lg flex-col justify-between border p-5 sm:p-6 shadow-2xl transition-all ${
+              className={`mx-auto flex h-full max-w-lg flex-col justify-between border p-5 sm:p-6 ${
                 isLight
-                  ? "border-[#4C9DB0]/30 bg-[#FFFDF7]"
-                  : "border-white/15 bg-[#121212]"
+                  ? "border-black/25 bg-white"
+                  : "border-white/20 bg-[#05080c]"
               }`}
             >
               <div>
                 <div
-                  className={`flex items-center justify-between border-b pb-3 text-[11px] font-semibold uppercase tracking-wider ${
+                  className={`flex items-center justify-between border-b pb-3 text-[11px] uppercase tracking-wider ${
                     isLight
-                      ? "border-[#4C9DB0]/20 text-[#395d6a]"
-                      : "border-white/10 text-zinc-400"
+                      ? "border-black/15 text-black/60"
+                      : "border-white/15 text-white/60"
                   }`}
                 >
-                  <span>{documentName || "PDF Document"}</span>
-                  <span>Page {activePage}</span>
+                  <span className="truncate">{documentName || "PDF_DOCUMENT"}</span>
+                  <span>PAGE_{String(activePage).padStart(2, "0")}</span>
                 </div>
 
-                <div className="mt-4 space-y-3.5 text-xs sm:text-sm leading-relaxed">
+                <div className="mt-5 space-y-4 text-[13px] leading-[1.6]">
                   <div
-                    className={`flex items-center gap-2 text-xs font-semibold ${
-                      isLight ? "text-[#4C9DB0]" : "text-white"
+                    className={`flex items-center gap-2 text-[11px] uppercase tracking-wider ${
+                      isLight ? "text-black" : "text-[#AFDDFF]"
                     }`}
                   >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <span>Page-Level Grounded Content View</span>
+                    <FileText className="w-4 h-4" strokeWidth={1.5} />
+                    <span>[ PAGE_LEVEL_GROUNDED_VIEW ]</span>
                   </div>
 
                   {activeCitation ? (
                     <mark
-                      className={`block border p-3.5 font-normal shadow-lg animate-scale-up ${
+                      className={`block border p-4 font-normal ${
                         isLight
-                          ? "border-[#4C9DB0]/40 bg-[#FFEBAF] text-[#011936]"
-                          : "border-white/30 bg-white/10 text-white shadow-[0_0_20px_rgba(255,255,255,0.15)]"
+                          ? "border-black bg-[#AFDDFF]/40 text-black"
+                          : "border-[#AFDDFF] bg-[#AFDDFF]/10 text-white"
                       }`}
                     >
                       {activeCitation.excerpt}
                     </mark>
                   ) : (
-                    <p className={isLight ? "text-[#395d6a]" : "text-zinc-400"}>
-                      Click any citation pill in the chat to jump directly to the verified passage excerpt on this page.
+                    <p className={isLight ? "text-black/60" : "text-white/55"}>
+                      Select any verified citation tag in the chat stream to
+                      inspect the exact passage extracted from this page.
                     </p>
                   )}
 
                   <p
-                    className={`text-xs pt-2 border-t ${
+                    className={`text-[12px] pt-3 border-t ${
                       isLight
-                        ? "border-[#4C9DB0]/20 text-[#395d6a]"
-                        : "border-white/10 text-zinc-500"
+                        ? "border-black/10 text-black/55"
+                        : "border-white/10 text-white/45"
                     }`}
                   >
-                    When connected to the FastAPI backend or when uploading a local PDF, the native PDF renders directly in this embedded viewer with citation bookmarks.
+                    Native PDF rendering activates automatically when serving
+                    uploaded binary files from the FastAPI backend or local
+                    browser blob.
                   </p>
                 </div>
               </div>
 
-              {/* Bottom Page Navigation Controls */}
               {onSelectPage && pageCount && pageCount > 1 && (
                 <div
                   className={`mt-6 flex items-center justify-between border-t pt-3 ${
-                    isLight ? "border-[#4C9DB0]/20" : "border-white/10"
+                    isLight ? "border-black/15" : "border-white/15"
                   }`}
                 >
                   <button
                     type="button"
                     disabled={activePage <= 1}
                     onClick={() => onSelectPage(activePage - 1)}
-                    className={`btn-tactile border px-3 py-1.5 text-xs font-semibold disabled:opacity-40 transition-colors ${
+                    className={`inline-flex items-center gap-1 border px-3 py-1.5 text-[11px] uppercase tracking-wide disabled:opacity-35 transition-colors ${
                       isLight
-                        ? "border-[#4C9DB0]/40 bg-[#FFEBAF] text-[#011936] hover:bg-[#4C9DB0] hover:text-white"
-                        : "border-white/20 bg-[#161616] text-white hover:bg-white hover:text-black"
+                        ? "border-black/25 bg-[#F4F7FA] text-black hover:bg-[#AFDDFF]"
+                        : "border-white/25 bg-black text-white hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                     }`}
                   >
-                    ← Prev Page
+                    <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <span>PREV</span>
                   </button>
                   <span
-                    className={`text-xs font-medium ${
-                      isLight ? "text-[#395d6a]" : "text-zinc-400"
+                    className={`text-[11px] uppercase tracking-wide ${
+                      isLight ? "text-black/60" : "text-white/55"
                     }`}
                   >
-                    Page {activePage} of {pageCount}
+                    {activePage} / {pageCount}
                   </span>
                   <button
                     type="button"
                     disabled={activePage >= pageCount}
                     onClick={() => onSelectPage(activePage + 1)}
-                    className={`btn-tactile border px-3 py-1.5 text-xs font-semibold disabled:opacity-40 transition-colors ${
+                    className={`inline-flex items-center gap-1 border px-3 py-1.5 text-[11px] uppercase tracking-wide disabled:opacity-35 transition-colors ${
                       isLight
-                        ? "border-[#4C9DB0]/40 bg-[#FFEBAF] text-[#011936] hover:bg-[#4C9DB0] hover:text-white"
-                        : "border-white/20 bg-[#161616] text-white hover:bg-white hover:text-black"
+                        ? "border-black/25 bg-[#F4F7FA] text-black hover:bg-[#AFDDFF]"
+                        : "border-white/25 bg-black text-white hover:border-[#AFDDFF] hover:text-[#AFDDFF]"
                     }`}
                   >
-                    Next Page →
+                    <span>NEXT</span>
+                    <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 </div>
               )}
